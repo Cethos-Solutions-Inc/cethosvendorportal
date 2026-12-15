@@ -1622,3 +1622,7 @@ side (same session): `cvp-submit-application` validates + stores them in
 
 ### 2026-12-15 — Profile auto-save (vendor v2026.12.0)
 - My Profile: select/currency fields save on pick, text fields save on blur, "Saved" confirmation. My Rates currency note links to My Profile. Fixes bug reports about currency/VAT not saving.
+
+### 2026-12-15 — Narrated lesson videos (vendor v2026.12.1)
+- Trainings: new content block type "video" rendered by components/trainings/LessonVideo.tsx (same file as the admin repo's client/pages/admin/trainings/LessonVideo.tsx; keep the two in step). Audio, captions and cue times are written by the admin-side edge function training-narrate into cvp_training_lessons.content_blocks; MP3 files live in the public bucket training-media.
+- CSP (apps/vendor netlify.toml + vercel.json): added media-src for the Supabase storage host so the narration can play.

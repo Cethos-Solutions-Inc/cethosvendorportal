@@ -348,3 +348,10 @@ Rules: (1) after a hosting move, verify a JSON endpoint by **parsing the body**,
 
 ## 2026-12-15 — Vendor profile fields auto-save (v2026.12.0)
 Four vendor bug reports (Jul–Nov 2026) said currency / VAT / years of experience "won't save". Console logs showed no update-profile call at all: vendors changed the value but never clicked the small tick. Decision: drop-down fields (currency, country, province) save on pick; text fields save on blur; Escape/cross still cancel; a short "Saved" note confirms. Approved by Raminder ("check bugs and fix").
+
+## 2026-12-15 — Narrated lesson videos in vendor trainings (vendor v2026.12.1)
+
+- **Decision (Raminder, 15 Dec):** training courses move from text-only lessons to narrated, Coursera-style lessons. A lesson's `content_blocks` may now start with a `video` block (animated slides + ElevenLabs narration, captions, transcript).
+- **How it works:** `apps/vendor/src/components/trainings/LessonVideo.tsx` is a copy of the admin repo's `client/pages/admin/trainings/LessonVideo.tsx`; change both together. Narration audio is generated on the admin side (edge function `training-narrate`, staff only) and stored in the public bucket `training-media`; the vendor portal only plays it. `vendor-get-training-detail` passes video blocks through unchanged.
+- **CSP:** `media-src` for the Supabase storage host was added to `apps/vendor/netlify.toml` and `vercel.json`; without it the audio is blocked (default-src 'self').
+- **First use:** CD Interviewer Certification, lesson 1. Scripts for the other lessons and a presenter video are still to come.
