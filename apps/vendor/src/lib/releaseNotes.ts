@@ -23,6 +23,18 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2026.12.0",
+    date: "2026-12-15",
+    summary:
+      "Profile changes now save on their own: picking a currency or country saves it straight away, and typed fields save when you move to the next field.",
+    changes: [
+      "Fixed: changes to your payment currency, country and other drop-down fields on My Profile were lost unless you clicked the small tick. They now save as soon as you pick a value.",
+      "Fixed: text fields such as Tax ID / VAT number and Years of professional experience now save when you leave the field, not only when you click the tick or press Enter. Pressing Escape or clicking the cross still cancels the change.",
+      "A short \"Saved\" note now appears next to a field once it has been saved.",
+      "On My Rates, the currency note is now a link to My Profile, where the currency is changed.",
+    ],
+  },
+  {
     version: "2026.11.1",
     date: "2026-11-17",
     summary:

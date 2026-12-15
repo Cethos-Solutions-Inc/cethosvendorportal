@@ -1619,3 +1619,6 @@ side (same session): `cvp-submit-application` validates + stores them in
 ---
 
 *End of CVP-PROGRESS-LOG.md*
+
+### 2026-12-15 — Profile auto-save (vendor v2026.12.0)
+- My Profile: select/currency fields save on pick, text fields save on blur, "Saved" confirmation. My Rates currency note links to My Profile. Fixes bug reports about currency/VAT not saving.

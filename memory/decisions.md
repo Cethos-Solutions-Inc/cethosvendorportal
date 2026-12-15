@@ -345,3 +345,6 @@ Rules: (1) after a hosting move, verify a JSON endpoint by **parsing the body**,
 - `vendor-get-purchase-orders` returns `client_group { code, label }` per PO; `vendor-raise-invoice` refuses a batch spanning clients (`MIXED_CLIENT`, 422). Client = `customers.company_id` when set, else the customer row. Label = "Client " + 4 chars from SHA-256 of that key: stable, not reversible, never the name.
 - The picker groups by Cethos company + client + currency. Staff see the real customer on Vendor Invoices in the admin portal (admin v2026.11.51, `manage-vendor-payments` action `invoice_customers`, derived at read time, nothing stored on the invoice).
 - Not changed: invoices raised before this can still mix clients; the invoice PDF does not print the client label.
+
+## 2026-12-15 — Vendor profile fields auto-save (v2026.12.0)
+Four vendor bug reports (Jul–Nov 2026) said currency / VAT / years of experience "won't save". Console logs showed no update-profile call at all: vendors changed the value but never clicked the small tick. Decision: drop-down fields (currency, country, province) save on pick; text fields save on blur; Escape/cross still cancel; a short "Saved" note confirms. Approved by Raminder ("check bugs and fix").
