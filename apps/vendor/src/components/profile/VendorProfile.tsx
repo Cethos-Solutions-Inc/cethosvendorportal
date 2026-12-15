@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useVendorAuth } from "../../context/VendorAuthContext";
 import {
   updateProfile,
@@ -47,6 +47,12 @@ import {
   GraduationCap,
 } from "lucide-react";
 
+// Show a short "Saved" confirmation after a field is saved.
+function flashSaved(set: (v: boolean) => void) {
+  set(true);
+  window.setTimeout(() => set(false), 2500);
+}
+
 // --- Editable text field ---
 interface EditableFieldProps {
   icon: typeof Mail;
@@ -62,26 +68,36 @@ function EditableField({ icon: Icon, label, value, type = "text", placeholder, o
   const [draft, setDraft] = useState(value);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [justSaved, setJustSaved] = useState(false);
+  // Refs (not state) so a blur that fires right after Enter/Escape sees the
+  // latest values and doesn't save twice or save a cancelled edit.
+  const busyRef = useRef(false);
+  const cancelledRef = useRef(false);
 
   function startEdit() {
     setDraft(value);
     setError("");
+    cancelledRef.current = false;
     setEditing(true);
   }
 
   function cancelEdit() {
+    cancelledRef.current = true;
     setEditing(false);
     setError("");
   }
 
   async function handleSave() {
+    if (busyRef.current || cancelledRef.current) return;
     const trimmed = draft.trim();
     if (trimmed === value) { setEditing(false); return; }
     setSaving(true);
     setError("");
+    busyRef.current = true;
     const err = await onSave(trimmed);
+    busyRef.current = false;
     setSaving(false);
-    if (err) { setError(err); } else { setEditing(false); }
+    if (err) { setError(err); } else { cancelledRef.current = true; setEditing(false); flashSaved(setJustSaved); }
   }
 
   if (editing) {
@@ -106,11 +122,14 @@ function EditableField({ icon: Icon, label, value, type = "text", placeholder, o
                   if (e.key === "Enter") handleSave();
                   if (e.key === "Escape") cancelEdit();
                 }}
+                // Save when the field loses focus, so a typed value is never
+                // silently lost if the vendor doesn't click the tick.
+                onBlur={() => { void handleSave(); }}
               />
-              <button onClick={handleSave} disabled={saving} className="p-1.5 text-green-600 hover:bg-green-50 rounded-md disabled:opacity-50" title="Save">
+              <button onMouseDown={(e) => e.preventDefault()} onClick={handleSave} disabled={saving} className="p-1.5 text-green-600 hover:bg-green-50 rounded-md disabled:opacity-50" title="Save">
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
               </button>
-              <button onClick={cancelEdit} disabled={saving} className="p-1.5 text-gray-400 hover:bg-gray-100 rounded-md disabled:opacity-50" title="Cancel">
+              <button onMouseDown={(e) => e.preventDefault()} onClick={cancelEdit} disabled={saving} className="p-1.5 text-gray-400 hover:bg-gray-100 rounded-md disabled:opacity-50" title="Cancel">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -128,7 +147,10 @@ function EditableField({ icon: Icon, label, value, type = "text", placeholder, o
         <Icon className="w-4 h-4 text-gray-400" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">{label}</p>
+        <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">
+          {label}
+          {justSaved && <span className="ml-2 normal-case tracking-normal text-green-600">Saved</span>}
+        </p>
         <p className={`text-sm mt-0.5 truncate ${isEmpty ? "text-gray-400 italic" : "font-medium text-gray-900"}`}>
           {value || "Not provided"}
         </p>
@@ -159,6 +181,7 @@ function EditableSelectField({ icon: Icon, label, value, options, placeholder, o
   const [draft, setDraft] = useState(value);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [justSaved, setJustSaved] = useState(false);
 
   function startEdit() {
     setDraft(value);
@@ -171,13 +194,24 @@ function EditableSelectField({ icon: Icon, label, value, options, placeholder, o
     setError("");
   }
 
-  async function handleSave() {
-    if (draft === value) { setEditing(false); return; }
+  async function saveValue(next: string) {
+    if (next === value) { setEditing(false); return; }
     setSaving(true);
     setError("");
-    const err = await onSave(draft);
+    const err = await onSave(next);
     setSaving(false);
-    if (err) { setError(err); } else { setEditing(false); }
+    if (err) { setError(err); } else { setEditing(false); flashSaved(setJustSaved); }
+  }
+
+  function handleSave() {
+    return saveValue(draft);
+  }
+
+  // Save as soon as a value is picked: vendors expected the dropdown to save
+  // on its own and lost changes when they didn't click the tick.
+  function handlePick(next: string) {
+    setDraft(next);
+    if (next && next !== value) void saveValue(next);
   }
 
   if (editing) {
@@ -193,7 +227,7 @@ function EditableSelectField({ icon: Icon, label, value, options, placeholder, o
               <SearchableSelect
                 options={options}
                 value={draft}
-                onChange={setDraft}
+                onChange={handlePick}
                 placeholder={placeholder}
                 className="flex-1"
               />
@@ -219,7 +253,10 @@ function EditableSelectField({ icon: Icon, label, value, options, placeholder, o
         <Icon className="w-4 h-4 text-gray-400" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">{label}</p>
+        <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">
+          {label}
+          {justSaved && <span className="ml-2 normal-case tracking-normal text-green-600">Saved</span>}
+        </p>
         <p className={`text-sm mt-0.5 truncate ${isEmpty ? "text-gray-400 italic" : "font-medium text-gray-900"}`}>
           {displayLabel || "Not provided"}
         </p>
@@ -490,6 +527,7 @@ function EditableCurrencyField({ icon: Icon, label, value, onSave }: EditableCur
   const [draft, setDraft] = useState(value);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [justSaved, setJustSaved] = useState(false);
 
   function startEdit() {
     setDraft(value);
@@ -502,13 +540,24 @@ function EditableCurrencyField({ icon: Icon, label, value, onSave }: EditableCur
     setError("");
   }
 
-  async function handleSave() {
-    if (draft === value) { setEditing(false); return; }
+  async function saveValue(next: string) {
+    if (next === value) { setEditing(false); return; }
     setSaving(true);
     setError("");
-    const err = await onSave(draft);
+    const err = await onSave(next);
     setSaving(false);
-    if (err) { setError(err); } else { setEditing(false); }
+    if (err) { setError(err); } else { setEditing(false); flashSaved(setJustSaved); }
+  }
+
+  function handleSave() {
+    return saveValue(draft);
+  }
+
+  // Save as soon as a value is picked: vendors expected the dropdown to save
+  // on its own and lost changes when they didn't click the tick.
+  function handlePick(next: string) {
+    setDraft(next);
+    if (next && next !== value) void saveValue(next);
   }
 
   if (editing) {
@@ -523,7 +572,7 @@ function EditableCurrencyField({ icon: Icon, label, value, onSave }: EditableCur
             <div className="flex gap-2 items-start">
               <CurrencySelect
                 value={draft}
-                onChange={setDraft}
+                onChange={handlePick}
                 className="flex-1"
               />
               <button onClick={handleSave} disabled={saving} className="p-1.5 text-green-600 hover:bg-green-50 rounded-md disabled:opacity-50 mt-1" title="Save">
@@ -547,7 +596,10 @@ function EditableCurrencyField({ icon: Icon, label, value, onSave }: EditableCur
         <Icon className="w-4 h-4 text-gray-400" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">{label}</p>
+        <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">
+          {label}
+          {justSaved && <span className="ml-2 normal-case tracking-normal text-green-600">Saved</span>}
+        </p>
         <p className={`text-sm mt-0.5 truncate ${isEmpty ? "text-gray-400 italic" : "font-medium text-gray-900"}`}>
           {value || "Not set"}
         </p>

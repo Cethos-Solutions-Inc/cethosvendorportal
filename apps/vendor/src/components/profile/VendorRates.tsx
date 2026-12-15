@@ -377,7 +377,7 @@ function RateModal({
             </label>
             <div className="px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg text-gray-500">
               {formatCurrencyLabel(CURRENCIES.find((c) => c.code === currency) || { code: currency, name: currency, symbol: "" })}
-              <span className="text-xs text-gray-400 ml-2">(set in Profile)</span>
+              <a href="/profile" className="text-xs text-[#0F9DA0] hover:underline ml-2">(change in Profile)</a>
             </div>
           </div>
 
