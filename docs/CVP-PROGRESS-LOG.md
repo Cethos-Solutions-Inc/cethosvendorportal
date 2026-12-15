@@ -1629,3 +1629,6 @@ side (same session): `cvp-submit-application` validates + stores them in
 
 ### 2026-12-15 — Presenter window in lesson videos (vendor v2026.12.2)
 - LessonVideo.tsx: optional scene field presenter_url (MP4 in the training-media bucket) shown muted bottom right and kept in step with the narration. Same file as the admin repo; keep both in step. Clips are attached from the admin lesson page (edge function training-narrate, action attach_presenter).
+
+### 2026-12-15 — Course questions under each lesson (vendor v2026.12.3)
+- components/trainings/LessonQuestions.tsx under each lesson in TrainingDetail; API helpers in api/vendorTrainings.ts call the admin-repo edge function `training-questions` (actions list / ask / feedback / vote, vendor session token). Renders nothing unless cvp_trainings.questions_enabled is true. Tables cvp_training_questions and cvp_training_question_votes (service-role writes only). Shared questions are served without author details and only after staff approval.

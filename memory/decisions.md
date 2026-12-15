@@ -360,3 +360,8 @@ Four vendor bug reports (Jul–Nov 2026) said currency / VAT / years of experien
 
 - **Decision (Raminder, 15 Dec):** lesson videos show an AI-generated presenter (fictional face, HeyGen Avatar 6 Turbo, lip-synced to the existing narration) in the bottom right corner; trial on lesson 1 of the CD Interviewer Certification first.
 - **How it works:** a scene may carry `presenter_url` (MP4 in the public `training-media` bucket). `LessonVideo.tsx` plays it muted and keeps it in step with the narration audio. Clips are attached from the admin lesson page (edge function `training-narrate`, action `attach_presenter`). The file stays a copy of the admin repo's; change both together.
+
+## 2026-12-15 — Course questions (vendor v2026.12.3)
+
+- **Decision (Raminder, 15 Dec):** learners ask questions under each lesson (not in a separate place) and may choose to make a question visible to everyone taking the course, without author details.
+- **How it works:** `LessonQuestions.tsx` calls the admin-repo edge function `training-questions`. An AI tutor (Claude, course material only) answers at once; uncovered questions and "not helpful" answers go to the staff page Trainings > Course questions. A shared question appears to others only after staff approve it, as "question + answer" with no name. Off by default per course (`cvp_trainings.questions_enabled`).

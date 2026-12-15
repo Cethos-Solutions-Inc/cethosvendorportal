@@ -23,6 +23,18 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2026.12.3",
+    date: "2026-12-15",
+    summary:
+      "Learners can ask questions under each lesson and choose to share them with other learners.",
+    changes: [
+      "New: a \"Questions about this lesson\" section under each lesson, for courses where questions are switched on.",
+      "The course tutor (AI) answers from the course material; the Cethos team replies when it cannot, here and by email.",
+      "A learner can tick a box to let other learners see a question and its answer. Shared questions never show who asked and appear only after the team approves them.",
+      "\"I had this question too\" on questions from other learners.",
+    ],
+  },
+  {
     version: "2026.12.2",
     date: "2026-12-15",
     summary:

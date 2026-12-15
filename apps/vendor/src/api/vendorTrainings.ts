@@ -99,3 +99,48 @@ export async function gradeTraining(
   });
   return r.json();
 }
+
+// ---- Course questions (edge function training-questions) -------------------
+// A learner asks under a lesson; the course tutor answers from the course
+// material and the Cethos team backs it up. Shared questions come back without
+// any author details.
+export interface MyCourseQuestion {
+  id: string;
+  question: string;
+  answer: string;
+  answered_by: "tutor" | "team";
+  status: "pending" | "answered" | "not_covered" | "restricted" | "staff_only" | "failed";
+  helpful: boolean | null;
+  waiting_for_team: boolean;
+  share_status: "private" | "pending" | "approved" | "hidden";
+  created_at: string;
+}
+export interface SharedCourseQuestion {
+  id: string;
+  question: string;
+  answer: string;
+  answered_by: "tutor" | "team";
+  asked_on: string;
+  me_too: number;
+  i_voted: boolean;
+}
+interface QuestionsBase { success: boolean; error?: string; message?: string }
+
+async function questionsCall<T extends QuestionsBase>(token: string, body: Record<string, unknown>): Promise<T> {
+  const r = await safePost(fnUrl("training-questions"), { session_token: token, ...body });
+  return r.json();
+}
+export function listLessonQuestions(token: string, trainingId: string, lessonId: string) {
+  return questionsCall<QuestionsBase & { enabled?: boolean; mine?: MyCourseQuestion[]; shared?: SharedCourseQuestion[] }>(
+    token, { action: "list", training_id: trainingId, lesson_id: lessonId });
+}
+export function askLessonQuestion(token: string, trainingId: string, lessonId: string, question: string, share: boolean) {
+  return questionsCall<QuestionsBase & { question?: MyCourseQuestion }>(
+    token, { action: "ask", training_id: trainingId, lesson_id: lessonId, question, share });
+}
+export function sendQuestionFeedback(token: string, questionId: string, helpful: boolean) {
+  return questionsCall<QuestionsBase & { question?: MyCourseQuestion }>(token, { action: "feedback", question_id: questionId, helpful });
+}
+export function voteSharedQuestion(token: string, questionId: string, on: boolean) {
+  return questionsCall<QuestionsBase & { me_too?: number; i_voted?: boolean }>(token, { action: "vote", question_id: questionId, on });
+}
