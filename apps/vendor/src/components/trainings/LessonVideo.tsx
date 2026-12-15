@@ -8,15 +8,29 @@ import { CETHOS_LOGO_WHITE_SVG } from "./cethosLogoSvg";
 // training-narrate edge function; until then the video plays silently
 // on estimated timing. A scene may also carry presenter_url: a muted clip of
 // the presenter, shown bottom right and kept in step with the narration.
+// Scene kind "document" shows one or two document images (for example the
+// original and our translation) with numbered highlight boxes ("marks") that
+// light up in order as the narrator reaches them (mark i follows at[i]).
+// Image src must already be a usable URL: LessonBlocks (admin) and
+// vendor-get-training-detail (vendor) sign storage_path images first.
 
 export interface VideoSceneItem { b?: string; t: string; you?: boolean }
+export interface VideoSceneDoc {
+  src?: string;             // signed or public URL (set by the loader)
+  storage_path?: string;    // object in the private training-assets-private bucket
+  w: number; h: number;     // image size in pixels; marks use the same pixel space
+  label?: string;           // caption under the image, e.g. "Original (personal details blurred)"
+}
+export interface VideoSceneMark { doc?: number; box: [number, number, number, number]; label?: string }
 export interface VideoScene {
-  kind: "title" | "flow" | "quote" | "grid" | "cards" | "checklist";
+  kind: "title" | "flow" | "quote" | "grid" | "cards" | "checklist" | "document";
   k?: string;               // small heading above the slide
   h?: string;               // slide headline
   p?: string;               // supporting line
   quote?: string;           // kind "quote"; wrap the emphasised words in *asterisks*
   items?: VideoSceneItem[]; // bullets, boxes, steps or cards
+  docs?: VideoSceneDoc[];   // kind "document": one or two images
+  marks?: VideoSceneMark[]; // kind "document": highlight boxes, lit in order by at[]
   at?: number[];            // sentence index at which item i lights up
   script: string;           // narration text
   audio_url?: string;
@@ -68,6 +82,9 @@ function Slide({ s, t }: { s: Prepared; t: number }) {
     boxShadow: you ? "0 0 0 .5cqh #5FD4EC inset" : undefined,
   });
   let body: React.ReactNode = null;
+  if (s.kind === "document") {
+    return <DocumentSlide s={s} lit={hasCues ? lit : (s.marks || []).length - 1} K={K} />;
+  }
   if (s.kind === "quote") {
     const parts = (s.quote || "").split("*");
     body = <div style={{ fontSize: "5.8cqh", fontWeight: 800, lineHeight: 1.15 }}>{parts.map((x, i) => (i % 2 ? <span key={i} style={{ color: "#5FD4EC" }}>{x}</span> : <span key={i}>{x}</span>))}</div>;
@@ -109,6 +126,47 @@ function Slide({ s, t }: { s: Prepared; t: number }) {
   return (
     <div style={{ position: "absolute", inset: 0, padding: "9% 7% 16%", display: "flex", flexDirection: "column", justifyContent: "center", gap: "2.4cqh" }}>
       {K}{H}{body}{P}
+    </div>
+  );
+}
+
+function DocumentSlide({ s, lit, K }: { s: Prepared; lit: number; K: React.ReactNode }) {
+  const docs = (s.docs || []).slice(0, 2);
+  const marks = s.marks || [];
+  const cur = marks[lit];
+  return (
+    <div style={{ position: "absolute", inset: 0, padding: "4% 4% 15%", display: "flex", flexDirection: "column", gap: "1.6cqh" }}>
+      <div style={{ paddingRight: "22%", display: "grid", gap: ".6cqh" }}>{K}{s.h && <div style={{ fontSize: "3.8cqh", fontWeight: 800, lineHeight: 1.15 }}>{s.h}</div>}</div>
+      <div style={{ flex: 1, minHeight: 0, display: "flex", gap: "2cqh", justifyContent: "center", paddingRight: s.presenter_url ? "30cqh" : 0 }}>
+        {docs.map((d, di) => (
+          <div key={di} style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: ".8cqh" }}>
+            <div style={{ flex: 1, minHeight: 0, width: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <div style={{ position: "relative", height: "100%", maxWidth: "100%", aspectRatio: `${d.w} / ${d.h}`, background: "#fff", borderRadius: "1cqh", overflow: "hidden", boxShadow: "0 1cqh 3cqh rgba(0,0,0,.35)" }}>
+                {d.src
+                  ? <img src={d.src} alt={d.label || "Example document"} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "fill" }} />
+                  : <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "#64748B", fontSize: "2cqh" }}>Loading…</div>}
+                {marks.map((m, mi) => {
+                  if ((m.doc ?? 0) !== di || mi > lit) return null;
+                  const [x0, y0, x1, y1] = m.box;
+                  const on = mi === lit;
+                  return (
+                    <div key={mi} style={{ position: "absolute", left: `${(x0 / d.w) * 100}%`, top: `${(y0 / d.h) * 100}%`, width: `${((x1 - x0) / d.w) * 100}%`, height: `${((y1 - y0) / d.h) * 100}%`, border: `.45cqh solid ${on ? "#06B6D4" : "#0891B2"}`, borderRadius: ".8cqh", background: on ? "rgba(6,182,212,.18)" : "rgba(8,145,178,.08)", boxShadow: on ? "0 0 0 .6cqh rgba(6,182,212,.35)" : undefined, transition: "all .35s" }}>
+                      <span style={{ position: "absolute", left: "-2.4cqh", top: "-2.4cqh", width: "3.8cqh", height: "3.8cqh", borderRadius: "50%", background: "#0891B2", color: "#fff", display: "grid", placeItems: "center", fontSize: "2.1cqh", fontWeight: 800 }}>{mi + 1}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            {d.label && <div style={{ fontSize: "1.9cqh", fontWeight: 600, color: "#B9CBDC" }}>{d.label}</div>}
+          </div>
+        ))}
+      </div>
+      {cur?.label && (
+        <div style={{ position: "absolute", top: "4%", right: "4%", marginTop: "7cqh", maxWidth: "26%", display: "flex", gap: "1cqh", alignItems: "flex-start", background: "rgba(8,145,178,.35)", border: "1px solid #5FD4EC", borderRadius: "1.2cqh", padding: "1.2cqh 1.4cqh", fontSize: "2.2cqh", fontWeight: 700 }}>
+          <span style={{ flex: "none", width: "3.4cqh", height: "3.4cqh", borderRadius: "50%", background: "#0891B2", display: "grid", placeItems: "center", fontSize: "1.9cqh" }}>{lit + 1}</span>
+          <span>{cur.label}</span>
+        </div>
+      )}
     </div>
   );
 }

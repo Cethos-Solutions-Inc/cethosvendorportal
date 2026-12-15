@@ -365,3 +365,5 @@ Four vendor bug reports (Jul–Nov 2026) said currency / VAT / years of experien
 
 - **Decision (Raminder, 15 Dec):** learners ask questions under each lesson (not in a separate place) and may choose to make a question visible to everyone taking the course, without author details.
 - **How it works:** `LessonQuestions.tsx` calls the admin-repo edge function `training-questions`. An AI tutor (Claude, course material only) answers at once; uncovered questions and "not helpful" answers go to the staff page Trainings > Course questions. A shared question appears to others only after staff approve it, as "question + answer" with no name. Off by default per course (`cvp_trainings.questions_enabled`).
+
+- 2026-12-15 — Lesson video scene kind "document" (vendor 2026.12.4): example documents with numbered highlight marks. vendor-get-training-detail now also signs `scenes[].docs[].storage_path` (private bucket training-assets-private) inside video blocks. LessonVideo.tsx stays a copy of the admin file.

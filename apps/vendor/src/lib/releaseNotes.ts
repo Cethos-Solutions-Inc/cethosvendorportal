@@ -23,6 +23,16 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2026.12.4",
+    date: "2026-12-15",
+    summary:
+      "Lesson videos can show example documents with numbered highlights.",
+    changes: [
+      "Lesson videos can now show one or two example documents side by side (for example the original and the translation), with numbered boxes that light up as the narrator reaches each point.",
+      "Example documents stay in private storage and are shown through short-lived links.",
+    ],
+  },
+  {
     version: "2026.12.3",
     date: "2026-12-15",
     summary:
