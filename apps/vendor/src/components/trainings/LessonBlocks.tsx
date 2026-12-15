@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AlertTriangle, ChevronRight, Eye, Info } from "lucide-react";
+import { LessonVideo, type VideoBlockData } from "./LessonVideo";
 
 // ---- Block model ---------------------------------------------------------
 // content_blocks (jsonb on cvp_training_lessons) is an ordered array of:
@@ -8,6 +9,7 @@ import { AlertTriangle, ChevronRight, Eye, Info } from "lucide-react";
 //   { type: "example", title?, intro?, items: [{ label, text, note?, tone? }] }
 //   { type: "callout", variant: "rule"|"warning"|"info"|"tip", title?, body }
 //   { type: "comparison", title?, columns: [{ label, tone: "good"|"bad", items[] }] }
+//   { type: "video", title?, scenes[] }  — narrated lesson video, see LessonVideo.tsx
 //   { type: "image", src, alt?, caption? }  — src is a full URL (e.g. the public training-assets bucket)
 export type Block =
   | { type: "prose"; md: string }
@@ -192,6 +194,7 @@ export function LessonBlocks({ blocks }: { blocks: Block[] }) {
           case "callout": return <Callout key={i} variant={(b as any).variant} title={(b as any).title} body={(b as any).body} />;
           case "comparison": return <Comparison key={i} title={(b as any).title} columns={(b as any).columns || []} />;
           case "image": return <ImageBlock key={i} src={(b as any).src} alt={(b as any).alt} caption={(b as any).caption} />;
+          case "video": return <LessonVideo key={i} block={b as unknown as VideoBlockData} />;
           default: return null;
         }
       })}

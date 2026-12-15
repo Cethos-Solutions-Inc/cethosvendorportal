@@ -23,6 +23,17 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2026.12.1",
+    date: "2026-12-15",
+    summary:
+      "Training lessons can now include a narrated video with slides, captions and a transcript.",
+    changes: [
+      "New: lessons that have a narrated video show it at the top of the lesson. You can play, pause, replay, jump to any point, change the speed and turn captions on or off.",
+      "A \"Show transcript\" link under the video opens the full narration text; clicking a line jumps the video to that point.",
+      "The written lesson stays below the video, so you can still read it at your own pace.",
+    ],
+  },
+  {
     version: "2026.12.0",
     date: "2026-12-15",
     summary:
