@@ -5,6 +5,7 @@ import { useVendorAuth } from "../../context/VendorAuthContext";
 import { getTrainingDetail, markTrainingComplete, type TrainingLesson } from "../../api/vendorTrainings";
 import { LessonBlocks, type Block } from "./LessonBlocks";
 import { TrainingQuiz } from "./TrainingQuiz";
+import { LessonQuestions } from "./LessonQuestions";
 
 // Lightweight markdown → HTML fallback for lessons without content_blocks.
 function renderMarkdown(md: string): string {
@@ -135,6 +136,10 @@ export function TrainingDetail() {
                     </div>
                   )}
                 </div>
+              )}
+
+              {lesson && sessionToken && id && (
+                <LessonQuestions sessionToken={sessionToken} trainingId={id} lessonId={lesson.id} />
               )}
 
               <div className="mt-6 flex items-center justify-between gap-3">
