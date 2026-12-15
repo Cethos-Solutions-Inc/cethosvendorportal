@@ -1626,3 +1626,6 @@ side (same session): `cvp-submit-application` validates + stores them in
 ### 2026-12-15 — Narrated lesson videos (vendor v2026.12.1)
 - Trainings: new content block type "video" rendered by components/trainings/LessonVideo.tsx (same file as the admin repo's client/pages/admin/trainings/LessonVideo.tsx; keep the two in step). Audio, captions and cue times are written by the admin-side edge function training-narrate into cvp_training_lessons.content_blocks; MP3 files live in the public bucket training-media.
 - CSP (apps/vendor netlify.toml + vercel.json): added media-src for the Supabase storage host so the narration can play.
+
+### 2026-12-15 — Presenter window in lesson videos (vendor v2026.12.2)
+- LessonVideo.tsx: optional scene field presenter_url (MP4 in the training-media bucket) shown muted bottom right and kept in step with the narration. Same file as the admin repo; keep both in step. Clips are attached from the admin lesson page (edge function training-narrate, action attach_presenter).

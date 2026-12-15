@@ -6,7 +6,8 @@ import { CETHOS_LOGO_WHITE_SVG } from "./cethosLogoSvg";
 //   { type: "video", title?, scenes: VideoScene[] }
 // The narration audio, captions and cue times are written by the
 // training-narrate edge function; until then the video plays silently
-// on estimated timing.
+// on estimated timing. A scene may also carry presenter_url: a muted clip of
+// the presenter, shown bottom right and kept in step with the narration.
 
 export interface VideoSceneItem { b?: string; t: string; you?: boolean }
 export interface VideoScene {
@@ -22,6 +23,7 @@ export interface VideoScene {
   duration?: number;
   captions?: [number, string][];
   cue_times?: number[];
+  presenter_url?: string;   // optional presenter clip (MP4, lip-synced to this scene's narration)
 }
 export interface VideoBlockData { type: "video"; title?: string; scenes: VideoScene[] }
 
@@ -122,8 +124,26 @@ export function LessonVideo({ block }: { block: VideoBlockData }) {
   const [cc, setCc] = useState(true);
   const [showTranscript, setShowTranscript] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const live = useRef({ idx: 0, t: 0, playing: false, rate: 1, last: 0 });
   live.current.rate = rate;
+
+  // Keep the presenter clip on the same scene, time, speed and play state as the narration.
+  const syncPresenter = useCallback((i: number, local: number, play: boolean) => {
+    const v = videoRef.current;
+    if (!v) return;
+    const url = scenes[i]?.presenter_url;
+    if (!url) { if (!v.paused) v.pause(); return; }
+    if (v.getAttribute("src") !== url) v.src = url;
+    v.playbackRate = live.current.rate;
+    const end = Number.isFinite(v.duration) ? v.duration : Infinity;
+    if (local >= end - 0.15) { if (!v.paused) v.pause(); return; }
+    if (!v.seeking && Math.abs(v.currentTime - local) > 0.3) {
+      try { v.currentTime = local; } catch { /* metadata not loaded yet; corrected on a later frame */ }
+    }
+    if (play && v.paused) v.play().catch(() => undefined);
+    if (!play && !v.paused) v.pause();
+  }, [scenes]);
 
   const seekTo = useCallback((pos: number, play?: boolean) => {
     const p = Math.max(0, Math.min(total - 0.05, pos));
@@ -140,10 +160,11 @@ export function LessonVideo({ block }: { block: VideoBlockData }) {
       const want = play ?? live.current.playing;
       if (want) a.play().catch(() => undefined); else a.pause();
     }
-  }, [scenes, total]);
+    syncPresenter(i, local, play ?? live.current.playing);
+  }, [scenes, total, syncPresenter]);
 
   useEffect(() => {
-    if (!playing) { audioRef.current?.pause(); return; }
+    if (!playing) { audioRef.current?.pause(); videoRef.current?.pause(); return; }
     let raf = 0;
     live.current.last = performance.now();
     const tick = (now: number) => {
@@ -156,12 +177,12 @@ export function LessonVideo({ block }: { block: VideoBlockData }) {
       if (ended) {
         if (L.idx >= scenes.length - 1) { L.playing = false; setPlaying(false); setT(s.dur); return; }
         seekTo(scenes[L.idx + 1].offset + 0.001, true);
-      } else setT(L.t);
+      } else { setT(L.t); syncPresenter(L.idx, L.t, true); }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing, scenes, seekTo]);
+  }, [playing, scenes, seekTo, syncPresenter]);
 
   useEffect(() => { if (audioRef.current) audioRef.current.playbackRate = rate; }, [rate]);
 
@@ -185,7 +206,7 @@ export function LessonVideo({ block }: { block: VideoBlockData }) {
         <Slide s={s} t={t} />
         <div aria-label="Cethos" role="img" style={{ position: "absolute", top: "4.5%", right: "4%", height: "5.2cqh", aspectRatio: "323.91 / 53.53" }} dangerouslySetInnerHTML={{ __html: CETHOS_LOGO_WHITE_SVG }} />
         {cc && caption && (
-          <div style={{ position: "absolute", left: "6%", right: "6%", bottom: "13.5%", textAlign: "center", fontSize: "2.9cqh", fontWeight: 600 }}>
+          <div style={{ position: "absolute", left: "6%", right: s.presenter_url ? "calc(5% + 30cqh)" : "6%", bottom: "13.5%", textAlign: "center", fontSize: "2.9cqh", fontWeight: 600 }}>
             <span style={{ background: "rgba(5,14,26,.72)", padding: ".5cqh 1.4cqh", borderRadius: ".8cqh", boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }}>{caption}</span>
           </div>
         )}
@@ -196,6 +217,15 @@ export function LessonVideo({ block }: { block: VideoBlockData }) {
           <button type="button" style={btn} aria-label="Playback speed" onClick={() => setRate(rate === 1 ? 1.25 : rate === 1.25 ? 1.5 : rate === 1.5 ? 0.75 : 1)}>{rate}x</button>
           <button type="button" style={btn} aria-pressed={cc} onClick={() => setCc(!cc)}>CC</button>
         </div>
+        <video
+          ref={videoRef}
+          muted
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+          src={s.presenter_url || undefined}
+          style={{ display: s.presenter_url ? "block" : "none", position: "absolute", right: "3%", bottom: "13%", height: "29cqh", aspectRatio: "1 / 1", objectFit: "cover", borderRadius: "2cqh", border: ".4cqh solid rgba(255,255,255,.85)", boxShadow: "0 1cqh 3cqh rgba(0,0,0,.45)", background: "#0C2340" }}
+        />
         <audio ref={audioRef} preload="none" />
       </div>
       <div className="mt-2 flex items-center justify-between text-xs text-gray-500">
