@@ -52,6 +52,20 @@ serve(async (req: Request) => {
     const signed = await Promise.all((lessons ?? []).map(async (l) => {
       if (!Array.isArray(l.content_blocks)) return l;
       const blocks = await Promise.all(l.content_blocks.map(async (b: Record<string, unknown>) => {
+        // Video "document" scenes carry private example documents the same way.
+        if (b?.type === "video" && Array.isArray(b.scenes)) {
+          const scenes = await Promise.all((b.scenes as Record<string, unknown>[]).map(async (sc) => {
+            if (!Array.isArray(sc?.docs)) return sc;
+            const docs = await Promise.all((sc.docs as Record<string, unknown>[]).map(async (d) => {
+              if (d?.src || typeof d?.storage_path !== "string") return d;
+              const { data } = await supabase.storage.from("training-assets-private").createSignedUrl(d.storage_path, 3600);
+              const { storage_path: _p, ...restDoc } = d;
+              return { ...restDoc, src: data?.signedUrl ?? null };
+            }));
+            return { ...sc, docs };
+          }));
+          return { ...b, scenes };
+        }
         if (b?.type !== "image" || b.src || typeof b.storage_path !== "string") return b;
         const { data } = await supabase.storage.from("training-assets-private").createSignedUrl(b.storage_path, 3600);
         const { storage_path: _path, ...rest } = b;
