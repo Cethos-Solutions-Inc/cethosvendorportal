@@ -23,6 +23,16 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2026.12.2",
+    date: "2026-12-15",
+    summary:
+      "Narrated lesson videos can show a presenter in the bottom right corner.",
+    changes: [
+      "New: when a scene of a lesson video has a presenter clip, the presenter appears in the bottom right corner, in step with the narration.",
+      "Scenes without a clip look and play exactly as before.",
+    ],
+  },
+  {
     version: "2026.12.1",
     date: "2026-12-15",
     summary:

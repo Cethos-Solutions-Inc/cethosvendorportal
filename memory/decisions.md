@@ -355,3 +355,8 @@ Four vendor bug reports (Jul–Nov 2026) said currency / VAT / years of experien
 - **How it works:** `apps/vendor/src/components/trainings/LessonVideo.tsx` is a copy of the admin repo's `client/pages/admin/trainings/LessonVideo.tsx`; change both together. Narration audio is generated on the admin side (edge function `training-narrate`, staff only) and stored in the public bucket `training-media`; the vendor portal only plays it. `vendor-get-training-detail` passes video blocks through unchanged.
 - **CSP:** `media-src` for the Supabase storage host was added to `apps/vendor/netlify.toml` and `vercel.json`; without it the audio is blocked (default-src 'self').
 - **First use:** CD Interviewer Certification, lesson 1. Scripts for the other lessons and a presenter video are still to come.
+
+## 2026-12-15 — Presenter window in lesson videos (vendor v2026.12.2)
+
+- **Decision (Raminder, 15 Dec):** lesson videos show an AI-generated presenter (fictional face, HeyGen Avatar 6 Turbo, lip-synced to the existing narration) in the bottom right corner; trial on lesson 1 of the CD Interviewer Certification first.
+- **How it works:** a scene may carry `presenter_url` (MP4 in the public `training-media` bucket). `LessonVideo.tsx` plays it muted and keeps it in step with the narration audio. Clips are attached from the admin lesson page (edge function `training-narrate`, action `attach_presenter`). The file stays a copy of the admin repo's; change both together.
