@@ -1632,3 +1632,6 @@ side (same session): `cvp-submit-application` validates + stores them in
 
 ### 2026-12-15 — Course questions under each lesson (vendor v2026.12.3)
 - components/trainings/LessonQuestions.tsx under each lesson in TrainingDetail; API helpers in api/vendorTrainings.ts call the admin-repo edge function `training-questions` (actions list / ask / feedback / vote, vendor session token). Renders nothing unless cvp_trainings.questions_enabled is true. Tables cvp_training_questions and cvp_training_question_votes (service-role writes only). Shared questions are served without author details and only after staff approval.
+
+### 2026-12-21 — Agency application billing currency (recruitment v2026.12.0)
+- components/AgencyForm.tsx: required "Billing currency" select (RATE_CURRENCIES, no default) under Business Information; `rateCurrency` added to agencyBusinessSchema in lib/schemas.ts. cvp-submit-application (admin repo) has rejected agency payloads without it since v2026.7.171, so no agency application could be submitted from 19 Jul to 21 Dec 2026.
