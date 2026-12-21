@@ -101,6 +101,8 @@ const agencyBusinessSchema = z.object({
   agencyTaxId: z.string().min(1, 'Tax / registration ID is required'),
   agencyLinguistCount: z.string().min(1, 'Linguist count is required'),
   agencyYearsOperating: z.string().min(1, 'Years operating is required'),
+  // Billing currency: required by cvp-submit-application (never defaulted).
+  rateCurrency: z.string().min(3, 'Select a billing currency'),
 })
 
 const agencySimplePairSchema = z.object({

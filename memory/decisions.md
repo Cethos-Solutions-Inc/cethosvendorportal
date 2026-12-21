@@ -367,3 +367,7 @@ Four vendor bug reports (Jul–Nov 2026) said currency / VAT / years of experien
 - **How it works:** `LessonQuestions.tsx` calls the admin-repo edge function `training-questions`. An AI tutor (Claude, course material only) answers at once; uncovered questions and "not helpful" answers go to the staff page Trainings > Course questions. A shared question appears to others only after staff approve it, as "question + answer" with no name. Off by default per course (`cvp_trainings.questions_enabled`).
 
 - 2026-12-15 — Lesson video scene kind "document" (vendor 2026.12.4): example documents with numbered highlight marks. vendor-get-training-detail now also signs `scenes[].docs[].storage_path` (private bucket training-assets-private) inside video blocks. LessonVideo.tsx stays a copy of the admin file.
+
+## 2026-12-21 — Agency application: billing currency field restored
+- Since admin v2026.7.171 (18 Jul 2026), `cvp-submit-application` rejects agency payloads without `rateCurrency` ("Select a billing currency."), but the recruitment AgencyForm never got the field. Result: zero agency applications from 19 Jul to 21 Dec (39 in Jun, 13 in Jul). Reported by an applicant via careers@.
+- Fix: required "Billing currency" select (RATE_CURRENCIES, no default) in AgencyForm Business Information + `rateCurrency` in agencyBusinessSchema. Recruitment v2026.12.0.
