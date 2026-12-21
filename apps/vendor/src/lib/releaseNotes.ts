@@ -23,6 +23,16 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2026.12.5",
+    date: "2026-12-20",
+    summary:
+      "Lessons can show a recorded video file, played in the browser's own player with full screen.",
+    changes: [
+      "A lesson can now show one video file with play, seek, speed and full screen.",
+      "A video can carry subtitle files, one for each language.",
+    ],
+  },
+  {
     version: "2026.12.4",
     date: "2026-12-15",
     summary:
