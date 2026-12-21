@@ -22,6 +22,7 @@ import {
   COG_THERAPY_OPTIONS,
 } from '../lib/constants'
 import { DOMAIN_OPTIONS } from '../lib/domains'
+import { RATE_CURRENCIES } from '../lib/currencies'
 import type { DomainValue } from '../lib/domains'
 import {
   INTERPRETER_MODES,
@@ -242,6 +243,12 @@ export function AgencyForm() {
             <select {...form.register('agencyYearsOperating')} className={selectClasses}>
               <option value="">Select...</option>
               {AGENCY_YEARS_OPERATING_OPTIONS.map((opt) => (<option key={opt.value} value={opt.value}>{opt.label}</option>))}
+            </select>
+          </FormField>
+          <FormField label="Billing currency" required error={errors.rateCurrency?.message}>
+            <select {...form.register('rateCurrency')} className={selectClasses}>
+              <option value="">Select currency...</option>
+              {RATE_CURRENCIES.map((c) => (<option key={c.code} value={c.code}>{c.label}</option>))}
             </select>
           </FormField>
         </div>

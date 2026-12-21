@@ -14,6 +14,15 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '2026.12.0',
+    date: '2026-12-21',
+    summary:
+      'Agency applications can be submitted again: the form now has a Billing currency field.',
+    changes: [
+      'Added a required "Billing currency" dropdown under Business Information on the agency application. Submissions were being rejected with "Select a billing currency" because the form had no way to choose one.',
+    ],
+  },
+  {
     version: '2026.10.0',
     date: '2026-10-19',
     summary:
