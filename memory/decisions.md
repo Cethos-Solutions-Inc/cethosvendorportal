@@ -6,6 +6,12 @@ Architectural, product, and business decisions made in this project — with rat
 Append new entries at the top (newest first). For each:
 
 ```
+### 2026-12-22 — Country dropdowns list every country (recruitment v2026.12.1, vendor v2026.12.7)
+- **Context:** an applicant in Uganda could not pick their country on join.cethos.com/apply.
+- **Decision:** both apps carry the same full list. Names already stored stay as they were ("Turkey", "Czech Republic"), so existing records still match their dropdown option.
+- **Status:** active
+- **Affects:** `apps/recruitment/src/lib/constants.ts`, `apps/vendor/src/data/countries.ts` (keep in sync); admin repo add-vendor and customer country lists.
+
 ### 2026-12-22 — /sb file uploads were damaged by UTF-8 decoding (v2026.12.6)
 - **Context:** Amruta (bug 5b31b0cd): downloaded vendor CVs do not open. Since the 16-17 Sep Vercel cutover `apps/vendor/api/sb.ts` turned multipart bodies into UTF-8 strings, replacing invalid bytes with U+FFFD, so stored PDFs grew ~1.8x and are unrecoverable.
 - **Decision:** multipart bodies go to the handlers base64-encoded with `isBase64Encoded: true` (as Netlify did); text bodies stay strings. Affects `upload-cv` and `submit-invoice`. Any new file route through `/sb` relies on this.

@@ -14,6 +14,10 @@ Format: newest sessions at the top.
 
 ---
 
+## Session — December 22, 2026 (Full country list, recruitment v2026.12.1, vendor v2026.12.7)
+
+- Country dropdowns on every application form and on the vendor profile now list every country (Uganda and about 80 others were missing). Existing names unchanged.
+
 ## Session — December 22, 2026 (Damaged CV uploads, v2026.12.6)
 
 - `apps/vendor/api/sb.ts`: multipart bodies are passed to the /sb handlers as base64 instead of UTF-8 text, so CV and invoice files reach storage byte for byte (bug 5b31b0cd). Local test through the adapter: old code stored 1.81x the bytes, new code stored an identical file.
