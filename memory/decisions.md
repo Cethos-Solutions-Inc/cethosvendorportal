@@ -6,6 +6,10 @@ Architectural, product, and business decisions made in this project — with rat
 Append new entries at the top (newest first). For each:
 
 ```
+### 2026-12-22 — Acholi added to the vendor profile language list (vendor v2026.12.8)
+- **Note:** the application form reads the `languages` table, but the vendor profile and admin New vendor use static lists (`apps/vendor/src/data/languages.ts`, admin `client/pages/admin/vendor-detail/data/languages.ts`). A language added to the table must be added to both files too.
+- **Status:** active
+
 ### 2026-12-22 — Country dropdowns list every country (recruitment v2026.12.1, vendor v2026.12.7)
 - **Context:** an applicant in Uganda could not pick their country on join.cethos.com/apply.
 - **Decision:** both apps carry the same full list. Names already stored stay as they were ("Turkey", "Czech Republic"), so existing records still match their dropdown option.

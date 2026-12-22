@@ -14,6 +14,10 @@ Format: newest sessions at the top.
 
 ---
 
+## Session — December 22, 2026 (Acholi on vendor profile, v2026.12.8)
+
+- Added Acholi to `apps/vendor/src/data/languages.ts`.
+
 ## Session — December 22, 2026 (Full country list, recruitment v2026.12.1, vendor v2026.12.7)
 
 - Country dropdowns on every application form and on the vendor profile now list every country (Uganda and about 80 others were missing). Existing names unchanged.

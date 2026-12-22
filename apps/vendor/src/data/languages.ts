@@ -344,6 +344,7 @@ export const LANGUAGES: LanguageEntry[] = [
   { code: "IU", name: "Inuktitut", group: "Inuktitut" },
   { code: "RW", name: "Kinyarwanda", group: "Kinyarwanda" },
   { code: "LA", name: "Latin", group: "Latin" },
+  { code: "ACH", name: "Acholi", group: "Acholi" },
   { code: "LG", name: "Luganda", group: "Luganda" },
   { code: "LB", name: "Luxembourgish", group: "Luxembourgish" },
   { code: "MI", name: "Maori", group: "Maori" },

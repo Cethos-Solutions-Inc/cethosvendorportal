@@ -23,6 +23,12 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2026.12.8",
+    date: "2026-12-22",
+    summary: "Acholi can now be chosen as a language on your profile.",
+    changes: ["Added Acholi to the language list used on the profile page."],
+  },
+  {
     version: "2026.12.7",
     date: "2026-12-22",
     summary:
