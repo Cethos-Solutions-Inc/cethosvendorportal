@@ -6,6 +6,12 @@ Architectural, product, and business decisions made in this project — with rat
 Append new entries at the top (newest first). For each:
 
 ```
+### 2026-12-22 — /sb file uploads were damaged by UTF-8 decoding (v2026.12.6)
+- **Context:** Amruta (bug 5b31b0cd): downloaded vendor CVs do not open. Since the 16-17 Sep Vercel cutover `apps/vendor/api/sb.ts` turned multipart bodies into UTF-8 strings, replacing invalid bytes with U+FFFD, so stored PDFs grew ~1.8x and are unrecoverable.
+- **Decision:** multipart bodies go to the handlers base64-encoded with `isBase64Encoded: true` (as Netlify did); text bodies stay strings. Affects `upload-cv` and `submit-invoice`. Any new file route through `/sb` relies on this.
+- **Status:** active
+- **Affects:** `apps/vendor/api/sb.ts`. Damaged CVs are restored from the recruitment application copy where one exists; other vendors re-upload.
+
 ### 2026-10-23 — Delivery bucket mapping + vendors.profile_photo_url (v2026.10.2)
 - **Decision:** `step_deliveries.file_paths` entries resolve bucket as: explicit `bucket` field → that; `workflows/…` or `…/certified/…` → `quote-files`; else `vendor-deliveries` (checked against storage.objects on 2026-10-23, 0 mismatches). The old `step-deliveries` bucket in get-job-detail held nothing. Profile photos are now stored on `vendors.profile_photo_url` too (keyed by vendor id), because `cvp_translators` rows are missing for direct-onboarded vendors; get-profile reads COALESCE(cvp_translators, vendors).
 - **Status:** active
