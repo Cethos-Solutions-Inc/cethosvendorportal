@@ -387,3 +387,7 @@ Four vendor bug reports (Jul–Nov 2026) said currency / VAT / years of experien
 ## 2026-12-21 — Agency application: billing currency field restored
 - Since admin v2026.7.171 (18 Jul 2026), `cvp-submit-application` rejects agency payloads without `rateCurrency` ("Select a billing currency."), but the recruitment AgencyForm never got the field. Result: zero agency applications from 19 Jul to 21 Dec (39 in Jun, 13 in Jul). Reported by an applicant via careers@.
 - Fix: required "Billing currency" select (RATE_CURRENCIES, no default) in AgencyForm Business Information + `rateCurrency` in agencyBusinessSchema. Recruitment v2026.12.0.
+
+## 2026-12-22 — Vendor CV upload refuses damaged files
+- After the upload fix (v2026.12.6), one vendor re-uploaded a file identical to the damaged copy. Raminder approved a check: `vendor-upload-cv` refuses a file that is valid UTF-8 and contains U+FFFD (422, `code: file_damaged`) and tells the vendor to choose the original file. Nothing is stored and the current CV stays current.
+- Edge function only, so no portal version bump. The repo copy also regained the source .docx cleanup that was already live.

@@ -37,6 +37,21 @@ const MAX_SIZE_BYTES = 10 * 1024 * 1024;
 const BUCKET = "vendor-cvs";
 const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
+const DAMAGED_MESSAGE =
+  "This file is damaged and will not open. Please choose the original CV on your computer, not a copy downloaded from this portal. If you need help, email your CV to vm@cethos.com.";
+
+// Uploads made 16 Sep - 22 Dec 2026 were decoded as UTF-8 on the way to
+// storage, which turned every invalid byte into U+FFFD (bug 5b31b0cd). Vendors
+// can download such a copy and send it again. A healthy PDF holds binary data
+// and is not valid UTF-8, or is plain text without U+FFFD.
+function isDamaged(bytes: Uint8Array): boolean {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes).includes("\uFFFD");
+  } catch {
+    return false;
+  }
+}
+
 serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ success: false, error: "method_not_allowed" }, 405);
@@ -79,6 +94,11 @@ serve(async (req: Request) => {
     }
     if (file.size > MAX_SIZE_BYTES) {
       return json({ success: false, error: "file_too_large", limit_bytes: MAX_SIZE_BYTES }, 400);
+    }
+    if (isDamaged(new Uint8Array(await file.arrayBuffer()))) {
+      console.warn("vendor-upload-cv: refused damaged file", { vendorId, size: file.size });
+      // The portal shows `error` to the vendor as it is.
+      return json({ success: false, error: DAMAGED_MESSAGE, code: "file_damaged" }, 422);
     }
     // Optional companion .docx — validate type + size separately so a bad
     // source doesn't fail the whole upload silently.
@@ -169,6 +189,7 @@ serve(async (req: Request) => {
     if (insertErr) {
       // Best-effort cleanup of the uploaded blob.
       await supabase.storage.from(BUCKET).remove([storagePath]).catch(() => undefined);
+      if (sourceDocxPath) await supabase.storage.from(BUCKET).remove([sourceDocxPath]).catch(() => undefined);
       return json({ success: false, error: "db_insert_failed", detail: insertErr.message }, 500);
     }
 
