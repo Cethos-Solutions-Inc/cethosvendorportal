@@ -14,6 +14,15 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '2026.12.1',
+    date: '2026-12-22',
+    summary:
+      'Every country can now be chosen on the application forms.',
+    changes: [
+      'The Country list was missing many countries, including Uganda, Tanzania, Rwanda, Zambia and Zimbabwe. It now lists every country, on all application forms.',
+    ],
+  },
+  {
     version: '2026.12.0',
     date: '2026-12-21',
     summary:

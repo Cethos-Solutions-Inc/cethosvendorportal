@@ -23,6 +23,15 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2026.12.7",
+    date: "2026-12-22",
+    summary:
+      "Every country can now be chosen on your profile.",
+    changes: [
+      "The Country list on the profile page was missing many countries, including Uganda, Tanzania and Rwanda. It now lists every country.",
+    ],
+  },
+  {
     version: "2026.12.6",
     date: "2026-12-22",
     summary:
