@@ -23,6 +23,16 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2026.12.6",
+    date: "2026-12-22",
+    summary:
+      "Uploaded CVs and invoice files are saved exactly as sent, so they open again.",
+    changes: [
+      "CVs uploaded in the vendor portal since the September hosting change were saved damaged and could not be opened. New uploads are now saved unchanged.",
+      "The same correction covers a file attached when submitting an invoice.",
+    ],
+  },
+  {
     version: "2026.12.5",
     date: "2026-12-20",
     summary:

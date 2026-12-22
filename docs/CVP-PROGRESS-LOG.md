@@ -14,6 +14,10 @@ Format: newest sessions at the top.
 
 ---
 
+## Session — December 22, 2026 (Damaged CV uploads, v2026.12.6)
+
+- `apps/vendor/api/sb.ts`: multipart bodies are passed to the /sb handlers as base64 instead of UTF-8 text, so CV and invoice files reach storage byte for byte (bug 5b31b0cd). Local test through the adapter: old code stored 1.81x the bytes, new code stored an identical file.
+
 ## Session — October 6, 2026 (Duplicate invoice guard, v2026.10.0)
 
 Ashish Garg reported the same four of Abhinav Dang's invoices showing twice; Marcus Olu Valdim had the same. Root cause: legacy per-step invoices (May–June 2026, `cvp_payments.step_id` set, no PO, no `cvp_invoice_lines`) are invisible to the lines-only "already invoiced" check, so a PO for the same step could be billed again. Still reproducible on 1 Oct (Osama Elalwany).

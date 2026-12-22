@@ -123,13 +123,13 @@ const routes: Record<string, SbHandler> = {
 };
 
 /** Fallback when the platform body helper is absent: read the raw stream. */
-async function readRawBody(req: IncomingMessage): Promise<string | null> {
+async function readRawBody(req: IncomingMessage): Promise<Buffer | null> {
   if (!req.readable) return null;
   const chunks: Buffer[] = [];
   for await (const chunk of req) {
     chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
   }
-  return chunks.length ? Buffer.concat(chunks).toString("utf8") : null;
+  return chunks.length ? Buffer.concat(chunks) : null;
 }
 
 export default async function handler(
@@ -158,16 +158,25 @@ export default async function handler(
   // Vercel's body helper parses JSON bodies into an object; handlers expect
   // the raw string (they run it through their own parseBody). Re-serialize
   // objects, pass strings/Buffers through, fall back to the raw stream.
+  //
+  // File uploads (multipart/form-data) carry raw binary. Decoding those bytes
+  // as UTF-8 replaces every invalid sequence with U+FFFD and destroys the
+  // file, so hand them over base64-encoded with isBase64Encoded: true, exactly
+  // as Netlify did. Text bodies stay plain strings.
+  const isMultipart = /^multipart\//i.test(
+    String(req.headers["content-type"] ?? "").trim(),
+  );
   let body: string | null;
+  let isBase64Encoded = false;
   const parsed = req.body;
   if (typeof parsed === "string") {
     body = parsed;
-  } else if (Buffer.isBuffer(parsed)) {
-    body = parsed.toString("utf8");
-  } else if (parsed !== undefined && parsed !== null) {
+  } else if (parsed !== undefined && parsed !== null && !Buffer.isBuffer(parsed)) {
     body = JSON.stringify(parsed);
   } else {
-    body = await readRawBody(req);
+    const raw = Buffer.isBuffer(parsed) ? parsed : await readRawBody(req);
+    isBase64Encoded = isMultipart && raw !== null;
+    body = raw ? raw.toString(isBase64Encoded ? "base64" : "utf8") : null;
   }
 
   // Node lowercases header names and pre-joins duplicates (cookie with
@@ -190,7 +199,7 @@ export default async function handler(
       headers,
       queryStringParameters,
       body,
-      isBase64Encoded: false,
+      isBase64Encoded,
     });
 
     res.statusCode = out.statusCode;
