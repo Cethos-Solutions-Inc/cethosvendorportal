@@ -23,6 +23,7 @@ interface Vendor {
   full_name: string;
   email: string;
   phone: string | null;
+  phone_unverified: boolean;
 }
 
 function maskEmail(email: string): string {
@@ -65,7 +66,9 @@ export const handler = async (event: { body: string | null; isBase64Encoded?: bo
     // list, case-insensitively. Vendors with a second business email previously
     // got no code because only the primary matched (silent lock-out).
     const vendors = await query<Vendor>(
-      `SELECT id, full_name, email, phone FROM vendors
+      `SELECT id, full_name, email, phone,
+              (phone IS NOT NULL AND phone = sms_unreachable_phone) AS phone_unverified
+       FROM vendors
        WHERE lower(email) = $1
           OR EXISTS (
             SELECT 1 FROM unnest(coalesce(additional_emails, ARRAY[]::text[])) ae
@@ -136,7 +139,10 @@ export const handler = async (event: { body: string | null; isBase64Encoded?: bo
     let smsFellBack = false;
     if (channel === "sms") {
       const smsBody = `${otpCode} is your CETHOS Vendor Portal sign-in code. It expires in 10 minutes.`;
-      const sms = await sendTwilioSms({ to: targetPhone as string, body: smsBody });
+      // A "not verified" number is one our SMS can't reach: go straight to email.
+      const sms = vendor.phone_unverified
+        ? { sent: false, reason: "phone_not_verified" }
+        : await sendTwilioSms({ to: targetPhone as string, body: smsBody });
       if (sms.sent) {
         console.log(`OTP sent to ${maskPhone(targetPhone as string)} via sms relay`);
         return json({

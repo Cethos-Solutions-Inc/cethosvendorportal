@@ -129,7 +129,8 @@ function AgreementPage({ agreementType }: { agreementType: "nda" | "gvsa" }) {
   const [phoneOtp, setPhoneOtp] = useState<OtpState>(blankOtp);
   const [selectedChannel, setSelectedChannel] = useState<"email" | "phone" | null>(null);
 
-  const hasPhone = !!vendor?.phone;
+  // A number marked "not verified" can't receive our SMS, so only email is offered.
+  const hasPhone = !!vendor?.phone && !vendor.phone_unverified;
   // If the vendor doesn't have a phone, there's nothing to pick — auto-
   // select email so the chooser never shows for those vendors.
   useEffect(() => {

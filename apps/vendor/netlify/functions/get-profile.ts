@@ -17,6 +17,7 @@ interface VendorRow {
   full_name: string;
   email: string;
   phone: string | null;
+  phone_unverified: boolean;
   status: string;
   vendor_type: string | null;
   country: string | null;
@@ -63,7 +64,9 @@ export const handler = async (event: {
     const { vendor_id } = auth;
 
     const vendors = await query<VendorRow>(
-      `SELECT id, full_name, email, phone, status, vendor_type, country, province_state,
+      `SELECT id, full_name, email, phone,
+              (phone IS NOT NULL AND phone = sms_unreachable_phone) AS phone_unverified,
+              status, vendor_type, country, province_state,
               city, availability_status, certifications, years_experience, rate_per_page,
               rate_currency, specializations, minimum_rate, total_projects, last_project_date,
               rating, tax_id, tax_name, tax_rate, preferred_rate_currency, native_languages,

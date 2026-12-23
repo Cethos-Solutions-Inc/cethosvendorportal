@@ -16,6 +16,34 @@ const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+// Twilio refusals that mean "our SMS can't reach this number", as opposed to a
+// mistyped number (21211) or a credentials problem (20003):
+//   21612 - our sender can't deliver to this network (e.g. Bangladesh)
+//   21408 - SMS to this country is not enabled on our account
+const SMS_UNREACHABLE_CODES = new Set([21612, 21408]);
+
+const VENDOR_COLUMNS =
+  "id, full_name, business_name, email, phone, sms_unreachable_phone, status, vendor_type, contractor_type, country, availability_status";
+
+// Saves the phone on the vendor and mirrors it to cvp_translators. An
+// unverified number is also stored in sms_unreachable_phone: the number counts
+// as "not verified" for as long as the two columns are equal.
+// deno-lint-ignore no-explicit-any -- untyped client, same as the rest of this file
+async function savePhone(supabase: any, vendorId: string, phone: string, verified: boolean) {
+  const { data, error } = await supabase
+    .from("vendors")
+    .update({ phone, sms_unreachable_phone: verified ? null : phone })
+    .eq("id", vendorId)
+    .select(VENDOR_COLUMNS)
+    .single();
+  if (error || !data) return { vendor: null, error: error ?? new Error("Vendor not found") };
+
+  await supabase.from("cvp_translators").update({ phone }).eq("email", data.email);
+
+  const { sms_unreachable_phone: _marker, ...vendor } = data;
+  return { vendor: { ...vendor, phone_unverified: !verified }, error: null };
+}
+
 serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -159,6 +187,25 @@ serve(async (req: Request) => {
         console.error("Twilio SMS failed:", smsRes.status, errBody);
         let detail: unknown;
         try { detail = JSON.parse(errBody); } catch { detail = errBody; }
+
+        // Our SMS can't reach this number, so no code can ever arrive. Save the
+        // number as "not verified"; codes for this vendor then go by email only.
+        const twilioCode = Number((detail as { code?: unknown } | null)?.code);
+        if (SMS_UNREACHABLE_CODES.has(twilioCode)) {
+          const saved = await savePhone(supabase, session.vendor_id, phone, false);
+          if (saved.error) {
+            console.error("Failed to save unverified phone:", saved.error);
+            return new Response(
+              JSON.stringify({ error: "Failed to save phone number" }),
+              { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+            );
+          }
+          return new Response(
+            JSON.stringify({ success: true, saved_unverified: true, vendor: saved.vendor }),
+            { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+
         return new Response(
           JSON.stringify({ error: "Failed to send SMS", detail }),
           { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -246,42 +293,18 @@ serve(async (req: Request) => {
         .eq("id", otp.id);
 
       // Update vendor phone
-      const { error: updateErr } = await supabase
-        .from("vendors")
-        .update({ phone })
-        .eq("id", session.vendor_id);
+      const saved = await savePhone(supabase, session.vendor_id, phone, true);
 
-      if (updateErr) {
-        console.error("Failed to update phone:", updateErr);
+      if (saved.error) {
+        console.error("Failed to update phone:", saved.error);
         return new Response(
           JSON.stringify({ error: "Failed to save phone number" }),
           { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
 
-      // Sync cvp_translators
-      const { data: vendor } = await supabase
-        .from("vendors")
-        .select("email")
-        .eq("id", session.vendor_id)
-        .single();
-
-      if (vendor) {
-        await supabase
-          .from("cvp_translators")
-          .update({ phone })
-          .eq("email", vendor.email);
-      }
-
-      // Return updated vendor profile
-      const { data: updatedVendor } = await supabase
-        .from("vendors")
-        .select("id, full_name, business_name, email, phone, status, vendor_type, contractor_type, country, availability_status")
-        .eq("id", session.vendor_id)
-        .single();
-
       return new Response(
-        JSON.stringify({ success: true, vendor: updatedVendor }),
+        JSON.stringify({ success: true, vendor: saved.vendor }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }

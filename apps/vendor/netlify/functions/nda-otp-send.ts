@@ -23,6 +23,7 @@ interface VendorRow {
   full_name: string;
   email: string;
   phone: string | null;
+  phone_unverified: boolean;
 }
 
 function maskEmail(email: string): string {
@@ -51,7 +52,9 @@ export const handler = async (event: {
     const ndaChannel = channel === "email" ? "nda_email" : "nda_phone";
 
     const vendors = await query<VendorRow>(
-      "SELECT id, full_name, email, phone FROM vendors WHERE id = $1 LIMIT 1",
+      `SELECT id, full_name, email, phone,
+              (phone IS NOT NULL AND phone = sms_unreachable_phone) AS phone_unverified
+       FROM vendors WHERE id = $1 LIMIT 1`,
       [vendor_id],
     );
     const vendor = vendors[0];
@@ -59,6 +62,10 @@ export const handler = async (event: {
 
     if (channel === "phone" && !vendor.phone) {
       return err("No phone number on file. Add one in Profile first.", 400);
+    }
+
+    if (channel === "phone" && vendor.phone_unverified) {
+      return err("We can't send text messages to your number. Please use the email code.", 400);
     }
 
     // Rate limit per channel: 60-second window

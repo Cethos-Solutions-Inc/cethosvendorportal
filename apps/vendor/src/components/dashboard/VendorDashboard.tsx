@@ -157,7 +157,7 @@ export function VendorDashboard() {
 
   const infoItems = [
     { icon: Mail, label: "Email", value: vendor.email },
-    { icon: Phone, label: "Phone", value: vendor.phone || "Not provided" },
+    { icon: Phone, label: "Phone", value: vendor.phone ? `${vendor.phone}${vendor.phone_unverified ? " (not verified)" : ""}` : "Not provided" },
     { icon: Globe, label: "Country", value: vendor.country || "Not provided" },
   ];
 

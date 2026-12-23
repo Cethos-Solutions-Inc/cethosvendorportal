@@ -23,6 +23,15 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2026.12.9",
+    date: "2026-12-23",
+    summary: "You can save your phone number even when our text messages can't reach it.",
+    changes: [
+      "In some countries our text messages can't be delivered, so the phone number could not be saved. It is now saved and marked \"Not verified\".",
+      "For these numbers, sign-in and signing codes are sent by email only.",
+    ],
+  },
+  {
     version: "2026.12.8",
     date: "2026-12-22",
     summary: "Acholi can now be chosen as a language on your profile.",
