@@ -6,6 +6,12 @@ Architectural, product, and business decisions made in this project — with rat
 Append new entries at the top (newest first). For each:
 
 ```
+### 2026-12-23 — Phone numbers our SMS can't reach are saved as "not verified" (vendor v2026.12.9)
+- **Context:** Twilio refuses our verification SMS to Bangladesh (error 21612), so those vendors could never save a phone. Raminder chose "Save it as not verified".
+- **Decision:** on 21612 / 21408 only, `vendor-verify-phone` saves the number and copies it to `vendors.sms_unreachable_phone`. The phone is "not verified" while the two columns are equal, so any later edit of `vendors.phone` drops the marker by itself. APIs return this as `phone_unverified`. Codes for such vendors go by email only (login falls back to email, NDA phone channel refused).
+- **Not covered:** numbers where Twilio accepts the message but the network drops it later; those still ask for a code.
+- **Status:** active
+
 ### 2026-12-22 — Acholi added to the vendor profile language list (vendor v2026.12.8)
 - **Note:** the application form reads the `languages` table, but the vendor profile and admin New vendor use static lists (`apps/vendor/src/data/languages.ts`, admin `client/pages/admin/vendor-detail/data/languages.ts`). A language added to the table must be added to both files too.
 - **Status:** active

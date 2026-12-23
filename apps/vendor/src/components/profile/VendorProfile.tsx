@@ -277,11 +277,12 @@ type PhoneStep = "display" | "input" | "verify";
 
 interface EditablePhoneFieldProps {
   value: string;
+  unverified: boolean;
   sessionToken: string;
   onVerified: (vendor: import("../../api/vendorAuth").VendorProfile) => void;
 }
 
-function EditablePhoneField({ value, sessionToken, onVerified }: EditablePhoneFieldProps) {
+function EditablePhoneField({ value, unverified, sessionToken, onVerified }: EditablePhoneFieldProps) {
   const [step, setStep] = useState<PhoneStep>("display");
   const [phone, setPhone] = useState(value || "");
   const [maskedPhone, setMaskedPhone] = useState("");
@@ -325,6 +326,9 @@ function EditablePhoneField({ value, sessionToken, onVerified }: EditablePhoneFi
           msg += `: ${typeof result.detail === "string" ? result.detail : JSON.stringify(result.detail)}`;
         }
         setError(msg);
+      } else if (result.saved_unverified && result.vendor) {
+        onVerified(result.vendor);
+        setStep("display");
       } else {
         setMaskedPhone(result.masked_phone || trimmed);
         setStep("verify");
@@ -477,7 +481,17 @@ function EditablePhoneField({ value, sessionToken, onVerified }: EditablePhoneFi
         <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">Phone</p>
         <p className={`text-sm mt-0.5 truncate ${isEmpty ? "text-gray-400 italic" : "font-medium text-gray-900"}`}>
           {value || "Not provided"}
+          {!isEmpty && unverified && (
+            <span className="ml-2 inline-block rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">
+              Not verified
+            </span>
+          )}
         </p>
+        {!isEmpty && unverified && (
+          <p className="text-xs text-gray-500 mt-1">
+            Your number is saved. We can&apos;t send text messages to it, so we will send your codes by email. You don&apos;t need to do anything.
+          </p>
+        )}
       </div>
       <button
         onClick={startEdit}
@@ -1256,6 +1270,7 @@ export function VendorProfile() {
           />
           <EditablePhoneField
             value={vendor.phone || ""}
+            unverified={!!vendor.phone_unverified}
             sessionToken={sessionToken}
             onVerified={setVendor}
           />

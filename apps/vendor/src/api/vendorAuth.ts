@@ -74,6 +74,8 @@ interface VendorProfile {
   business_name: string | null;
   email: string;
   phone: string | null;
+  /** True when the number was saved without an SMS code because our SMS can't reach it. */
+  phone_unverified?: boolean;
   status: string;
   vendor_type: string | null;
   contractor_type: string | null;
@@ -141,6 +143,8 @@ interface ProfileUpdateResponse {
 interface PhoneVerifyResponse {
   success?: boolean;
   masked_phone?: string;
+  /** Our SMS can't reach the number: it was saved as "not verified", no code to enter. */
+  saved_unverified?: boolean;
   vendor?: VendorProfile;
   error?: string;
   detail?: unknown;

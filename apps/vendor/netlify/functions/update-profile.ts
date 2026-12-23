@@ -157,7 +157,9 @@ export const handler = async (event: {
     }
 
     const updated = await query(
-      `SELECT id, full_name, email, phone, status, vendor_type, country, province_state, city,
+      `SELECT id, full_name, email, phone,
+              (phone IS NOT NULL AND phone = sms_unreachable_phone) AS phone_unverified,
+              status, vendor_type, country, province_state, city,
               availability_status, tax_id, tax_name, tax_rate, preferred_rate_currency, native_languages,
               years_experience, specializations
        FROM vendors WHERE id = $1 LIMIT 1`,

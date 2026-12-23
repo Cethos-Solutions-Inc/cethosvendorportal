@@ -93,7 +93,8 @@ export function OnboardingPackagePage() {
   const [phoneOtp, setPhoneOtp] = useState<OtpState>(blankOtp);
   const [selectedChannel, setSelectedChannel] = useState<"email" | "phone" | null>(null);
 
-  const hasPhone = !!vendor?.phone;
+  // A number marked "not verified" can't receive our SMS, so only email is offered.
+  const hasPhone = !!vendor?.phone && !vendor.phone_unverified;
   useEffect(() => {
     if (!hasPhone && selectedChannel === null) setSelectedChannel("email");
   }, [hasPhone, selectedChannel]);

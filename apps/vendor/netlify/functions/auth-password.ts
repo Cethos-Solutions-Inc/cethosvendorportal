@@ -52,6 +52,7 @@ interface VendorProfile {
   business_name: string | null;
   email: string;
   phone: string | null;
+  phone_unverified: boolean;
   status: string;
   vendor_type: string | null;
   contractor_type: string | null;
@@ -100,7 +101,9 @@ export const handler = async (event: {
 
     // Trusted browser → issue a session directly.
     const profiles = await query<VendorProfile>(
-      `SELECT id, full_name, business_name, email, phone, status,
+      `SELECT id, full_name, business_name, email, phone,
+              (phone IS NOT NULL AND phone = sms_unreachable_phone) AS phone_unverified,
+              status,
               vendor_type, contractor_type, country, availability_status
          FROM vendors WHERE id = $1 LIMIT 1`,
       [vendorId],

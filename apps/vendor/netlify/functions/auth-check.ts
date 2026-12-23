@@ -15,6 +15,7 @@ import { json, parseBody, err, type NetlifyResponse } from "./_lib/response.js";
 interface VendorRow {
   id: string;
   phone: string | null;
+  phone_unverified: boolean;
 }
 
 interface TranslatorRow {
@@ -28,7 +29,8 @@ export const handler = async (event: { body: string | null; isBase64Encoded?: bo
     if (!email) return err("Email is required", 400);
 
     const vendors = await query<VendorRow>(
-      "SELECT id, phone FROM vendors WHERE email = $1 LIMIT 1",
+      `SELECT id, phone, (phone IS NOT NULL AND phone = sms_unreachable_phone) AS phone_unverified
+       FROM vendors WHERE email = $1 LIMIT 1`,
       [email],
     );
     const vendor = vendors[0];
@@ -51,7 +53,8 @@ export const handler = async (event: { body: string | null; isBase64Encoded?: bo
 
     return json({
       exists: true,
-      has_phone: !!vendor.phone,
+      // Drives "Text me the code instead", so only a number our SMS can reach counts.
+      has_phone: !!vendor.phone && !vendor.phone_unverified,
       has_password: authRows.length > 0,
       is_first_login: isFirstLogin,
     });
