@@ -131,7 +131,11 @@ export function useOnboardingGate(): OnboardingGateState {
       setLoading(false);
       return;
     }
-    setLoading(true);
+    // Deliberately does NOT set loading: a re-check must leave the page
+    // mounted. On phones the tab is hidden while the file picker is open and
+    // becomes visible just before the chosen file arrives; swapping the page
+    // for a spinner at that moment removed the file input, so the CV was
+    // dropped with no upload and no error (bug c30f7efc).
     try {
       // Both gate fetches route through the same-origin /sb proxy. The CV
       // list previously hit api.cethos.com directly with no timeout, which
@@ -154,8 +158,10 @@ export function useOnboardingGate(): OnboardingGateState {
     }
   }, [sessionToken]);
 
+  // First load, or a different session: block rendering until settled.
   useEffect(() => {
-    refresh();
+    setLoading(true);
+    void refresh();
   }, [refresh]);
 
   const nda = agreements.find((a) => a.agreement_type === "nda") ?? null;

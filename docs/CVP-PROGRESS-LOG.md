@@ -1647,3 +1647,6 @@ side (same session): `cvp-submit-application` validates + stores them in
 
 ### 2026-12-21 — Agency application billing currency (recruitment v2026.12.0)
 - components/AgencyForm.tsx: required "Billing currency" select (RATE_CURRENCIES, no default) under Business Information; `rateCurrency` added to agencyBusinessSchema in lib/schemas.ts. cvp-submit-application (admin repo) has rejected agency payloads without it since v2026.7.171, so no agency application could be submitted from 19 Jul to 21 Dec 2026.
+
+### 2026-12-29 — CV upload from phones on /onboarding (vendor v2026.12.10)
+- hooks/useOnboardingGate.ts: `refresh()` no longer sets `loading`; only the first load (or a new session) does. The visibility re-check on OnboardingPage used to swap the page for a spinner when a phone's file picker closed, which removed the file input before its change event, so the CV was dropped without a request or an error (bug reports c30f7efc, probably 42bcd33d). No server change.
