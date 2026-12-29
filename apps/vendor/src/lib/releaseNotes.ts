@@ -23,6 +23,14 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2026.12.10",
+    date: "2026-12-29",
+    summary: "Uploading your CV from a phone works on the activation page.",
+    changes: [
+      "On some phones, choosing a CV on the \"activate your profile\" page did nothing: the file was not sent and no message appeared. The chosen file is now uploaded.",
+    ],
+  },
+  {
     version: "2026.12.9",
     date: "2026-12-23",
     summary: "You can save your phone number even when our text messages can't reach it.",

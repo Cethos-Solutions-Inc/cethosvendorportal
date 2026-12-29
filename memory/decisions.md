@@ -397,3 +397,6 @@ Four vendor bug reports (Jul–Nov 2026) said currency / VAT / years of experien
 ## 2026-12-22 — Vendor CV upload refuses damaged files
 - After the upload fix (v2026.12.6), one vendor re-uploaded a file identical to the damaged copy. Raminder approved a check: `vendor-upload-cv` refuses a file that is valid UTF-8 and contains U+FFFD (422, `code: file_damaged`) and tells the vendor to choose the original file. Nothing is stored and the current CV stays current.
 - Edge function only, so no portal version bump. The repo copy also regained the source .docx cleanup that was already live.
+
+## 2026-12-29 — Onboarding re-checks must not unmount the page (vendor v2026.12.10)
+- A background re-check (`useOnboardingGate().refresh`) must never show the full-page spinner: on phones the page becomes visible just before the picked file is delivered, and unmounting the file input loses the file silently. Separate from the 17 Sep to 22 Dec CV damage (that was the server upload path).
