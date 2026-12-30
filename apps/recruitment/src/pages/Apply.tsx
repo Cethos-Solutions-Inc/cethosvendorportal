@@ -11,7 +11,10 @@ import { LanguagePairRow } from '../components/LanguagePairRow'
 import { MultiSelect } from '../components/MultiSelect'
 import { RankedMultiSelect } from '../components/RankedMultiSelect'
 import { CvSection, ConsentSection } from '../components/FormHelpers'
+import { DraftNotice } from '../components/DraftNotice'
 import { useLanguages } from '../hooks/useLanguages'
+import { useFormDraft } from '../hooks/useFormDraft'
+import { clearAllDrafts, latestDraftRole } from '../lib/applicationDraft'
 import { SearchableSelect } from '../components/SearchableSelect'
 import { supabase } from '../lib/supabase'
 import {
@@ -92,18 +95,24 @@ const QA_TOOL_OPTIONS = [
   { value: 'Other', label: 'Other' },
 ]
 
+// One draft per form on this page; the two QA roles share a form.
+const DRAFT_FORM_IDS = ['translator', 'cognitive_debriefing', 'clinician_reviewer', 'cd_clinician_consultant', 'lv_qa']
+
 const CLINICIAN_PROFESSION_VALUES = CLINICIAN_PROFESSIONS.map((p) => p.value) as string[]
 
 export function Apply({ defaultRole }: { defaultRole?: RoleType } = {}) {
   const [searchParams] = useSearchParams()
   // Role precedence: an explicit ?role= wins; otherwise a route-level default
-  // (e.g. the /clinicians dedicated link passes clinician_reviewer); else translator.
-  const initialRole = (() => {
+  // (e.g. the /clinicians dedicated link passes clinician_reviewer); else the
+  // role of a saved draft; else translator.
+  const [initialRole] = useState<RoleType>(() => {
     const r = searchParams.get('role')
     if (r && VALID_ROLES.includes(r as RoleType)) return r as RoleType
     if (defaultRole && VALID_ROLES.includes(defaultRole)) return defaultRole
+    const d = latestDraftRole(DRAFT_FORM_IDS)
+    if (d && VALID_ROLES.includes(d as RoleType)) return d as RoleType
     return 'translator'
-  })()
+  })
   // Clinician channel: pre-fill the profession from ?profession= (marketing-site
   // per-profession cards deep-link here), else default to physician.
   const initialProfession = (() => {
@@ -324,6 +333,45 @@ export function Apply({ defaultRole }: { defaultRole?: RoleType } = {}) {
     },
   })
 
+  // Keep answers when a phone reloads the page (see lib/applicationDraft).
+  const linkedProfession = searchParams.get('profession') === initialProfession
+  const restoredDrafts: Partial<Record<RoleType, boolean>> = {
+    translator: useFormDraft('translator', translatorForm),
+    cognitive_debriefing: useFormDraft('cognitive_debriefing', cogForm),
+    clinician_reviewer: useFormDraft(
+      'clinician_reviewer',
+      clinicianForm,
+      linkedProfession
+        ? { clinicianProfession: initialProfession as ClinicianReviewerFormData['clinicianProfession'] }
+        : undefined,
+    ),
+    cd_clinician_consultant: useFormDraft('cd_clinician_consultant', consultantForm),
+  }
+  const qaRestored = useFormDraft(
+    'lv_qa',
+    qaForm,
+    initialRole === 'lv_qa_coordinator' || initialRole === 'qa_reviewer' ? { roleType: initialRole } : undefined,
+  )
+  restoredDrafts.lv_qa_coordinator = qaRestored
+  restoredDrafts.qa_reviewer = qaRestored
+  const [draftsCleared, setDraftsCleared] = useState(false)
+
+  const handleClearAnswers = () => {
+    translatorForm.reset()
+    cogForm.reset()
+    clinicianForm.reset()
+    consultantForm.reset()
+    qaForm.reset()
+    if (roleType === 'lv_qa_coordinator' || roleType === 'qa_reviewer') qaForm.setValue('roleType', roleType)
+    clearAllDrafts()
+    setCvFile(null)
+    setCogSampleFile(null)
+    setDocFiles([])
+    setEmailExists(null)
+    setSubmitError(null)
+    setDraftsCleared(true)
+  }
+
   const handleRoleChange = (newRole: RoleType) => {
     setRoleType(newRole)
     // The QA form serves both ops roles — keep its roleType in sync so the
@@ -461,6 +509,7 @@ export function Apply({ defaultRole }: { defaultRole?: RoleType } = {}) {
         throw new Error(result.error ?? 'Submission failed')
       }
 
+      clearAllDrafts()
       navigate('/apply/confirmation', { state: { applicationNumber: result.data.applicationNumber } })
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
@@ -487,6 +536,7 @@ export function Apply({ defaultRole }: { defaultRole?: RoleType } = {}) {
       )
       const result = await response.json()
       if (!result.success) throw new Error(result.error ?? 'Submission failed')
+      clearAllDrafts()
       navigate('/apply/confirmation', { state: { applicationNumber: result.data.applicationNumber } })
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
@@ -520,6 +570,7 @@ export function Apply({ defaultRole }: { defaultRole?: RoleType } = {}) {
       )
       const result = await response.json()
       if (!result.success) throw new Error(result.error ?? 'Submission failed')
+      clearAllDrafts()
       navigate('/apply/confirmation', { state: { applicationNumber: result.data.applicationNumber } })
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
@@ -571,6 +622,7 @@ export function Apply({ defaultRole }: { defaultRole?: RoleType } = {}) {
         throw new Error(result.error ?? 'Submission failed')
       }
 
+      clearAllDrafts()
       navigate('/apply/confirmation', { state: { applicationNumber: result.data.applicationNumber } })
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
@@ -666,6 +718,8 @@ export function Apply({ defaultRole }: { defaultRole?: RoleType } = {}) {
             Apply as an Agency →
           </a>
         </div>
+
+        <DraftNotice restored={!!restoredDrafts[roleType] && !draftsCleared} onClear={handleClearAnswers} />
 
         {/* Duplicate-email block: this email already has a vendor / application. */}
         {emailExists && (
