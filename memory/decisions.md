@@ -412,3 +412,6 @@ Four vendor bug reports (Jul–Nov 2026) said currency / VAT / years of experien
 
 ## 2026-12-30 — Two places hold vendor payout details (vendor-get-profile)
 - The Airwallex form writes to `vendor_payout_details`; the older form writes to `vendor_payment_info`. Any check for "payment details on file" must look at both, and must never return the details themselves.
+
+## 2026-12-30 — Vendor language lists are sorted in code (vendor v2026.12.11)
+- An applicant did not find Haitian Creole in the profile (it was entry 160 of 189, after Zulu) and saved French instead. `LANGUAGES` in `apps/vendor/src/data/languages.ts` is now sorted by group on export, so a new language can be added anywhere in the file.

@@ -1666,3 +1666,6 @@ side (same session): `cvp-submit-application` validates + stores them in
 
 ### 2026-12-30 — Message when the CV upload fails (recruitment v2026.12.3)
 - Apply.tsx and AgencyForm.tsx: a failed CV / company profile upload stopped the submit without any message. The form now says the application was not sent and what to do.
+
+### 2026-12-30 — Language lists in alphabetical order (vendor v2026.12.11)
+- data/languages.ts: the 2026-07-03 additions (Haitian Creole, Kinyarwanda, Tigrinya and others) were shown after Zulu. `LANGUAGES` is now sorted by group on export; the same 189 codes, nothing added or removed.

@@ -8,7 +8,7 @@ export interface LanguageEntry {
   group: string;
 }
 
-export const LANGUAGES: LanguageEntry[] = [
+const LANGUAGE_LIST: LanguageEntry[] = [
   // Afrikaans
   { code: "AF", name: "Afrikaans", group: "Afrikaans" },
 
@@ -368,3 +368,9 @@ export const LANGUAGES: LanguageEntry[] = [
   { code: "UG", name: "Uyghur", group: "Uyghur" },
   { code: "YI", name: "Yiddish", group: "Yiddish" },
 ];
+
+/** The list as every picker shows it: groups in alphabetical order. The sort is
+ *  stable, so the variants inside a group keep the order written above. */
+export const LANGUAGES: LanguageEntry[] = [...LANGUAGE_LIST].sort((a, b) =>
+  a.group.localeCompare(b.group, "en")
+);
