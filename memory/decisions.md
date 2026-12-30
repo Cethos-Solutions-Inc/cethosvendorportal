@@ -415,3 +415,7 @@ Four vendor bug reports (Jul–Nov 2026) said currency / VAT / years of experien
 
 ## 2026-12-30 — Vendor language lists are sorted in code (vendor v2026.12.11)
 - An applicant did not find Haitian Creole in the profile (it was entry 160 of 189, after Zulu) and saved French instead. `LANGUAGES` in `apps/vendor/src/data/languages.ts` is now sorted by group on export, so a new language can be added anywhere in the file.
+
+## 2026-12-30 — Application files are copied into memory when chosen (recruitment v2026.12.5)
+- A `File` from a file input only points at the file on the device. If it moves, changes or loses its permission before "Submit", the browser sends nothing and the server logs only the preflight (OPTIONS 200, no POST). Always upload through `lib/fileUpload.ts`.
+- To find such cases in the logs, look for an OPTIONS without a POST on the same path; there is no failed request.

@@ -14,6 +14,11 @@ Format: newest sessions at the top.
 
 ---
 
+## Session — December 30, 2026 (CV upload fails in the browser, recruitment v2026.12.5)
+
+- 29–30 Dec: 57 uploads under 12 file names reached the server only as a preflight; the browser never sent the file. Reproduced in Chromium by changing or deleting the chosen file before "Submit" (`ERR_UPLOAD_FILE_CHANGED`).
+- `lib/fileUpload.ts`: every chosen file is copied into memory at once, an unreadable file is reported when it is chosen, and an upload without an answer is tried again twice. Used by the CV, company profile, supporting documents and sample report.
+
 ## Session — December 30, 2026 (Blank application page, recruitment v2026.12.4)
 
 - An applicant in South Africa saw only a blank page. Two ways to get a blank page were reproduced: the Google Fonts `@import` in `index.css` blocked the page while the font server did not answer, and a script file that fails to load left `#root` empty.
