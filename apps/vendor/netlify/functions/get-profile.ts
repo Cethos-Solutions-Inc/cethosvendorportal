@@ -142,6 +142,22 @@ export const handler = async (event: {
     );
     const paymentInfo = payments[0] ?? null;
 
+    // The Airwallex form saves the bank account in vendor_payout_details, not
+    // in vendor_payment_info. Existence only: never return payout details. A
+    // failure here must not take the whole profile down.
+    let hasPayoutDetails = false;
+    try {
+      const payoutRows = await query<{ n: number }>(
+        `SELECT COUNT(*)::int AS n FROM vendor_payout_details
+         WHERE vendor_id = $1
+           AND (beneficiary IS NOT NULL OR paypal_receiver_email IS NOT NULL)`,
+        [vendor_id],
+      );
+      hasPayoutDetails = (payoutRows[0]?.n ?? 0) > 0;
+    } catch {
+      console.error("get-profile: payout details check failed");
+    }
+
     const translators = await query<{
       id: string; tier: string | null; profile_completeness: number | null;
       bio: string | null; approved_combinations: unknown; cat_tools: string[] | null;
@@ -176,7 +192,7 @@ export const handler = async (event: {
       availability: !!vendor.availability_status,
       languages: languagePairs.some((lp) => lp.is_active),
       rates: rates.length > 0,
-      payment: !!paymentInfo?.payment_method,
+      payment: !!paymentInfo?.payment_method || hasPayoutDetails,
       iso_native_languages: Array.isArray(vendor.native_languages) && vendor.native_languages.length > 0,
       iso_years_experience: vendor.years_experience != null,
       iso_specializations: Array.isArray(vendor.specializations) && (vendor.specializations as unknown[]).length > 0,

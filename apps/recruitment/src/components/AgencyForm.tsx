@@ -12,7 +12,6 @@ import { DraftNotice } from './DraftNotice'
 import { useLanguages } from '../hooks/useLanguages'
 import { useFormDraft } from '../hooks/useFormDraft'
 import { clearAllDrafts } from '../lib/applicationDraft'
-import { supabase } from '../lib/supabase'
 import { agencyApplicationSchema } from '../lib/schemas'
 import type { AgencyApplicationFormData } from '../lib/schemas'
 import {
@@ -33,12 +32,13 @@ import {
   TRANSCRIBER_SPECIALIZATIONS,
 } from '../lib/roles'
 import { randomUuid } from '../lib/uuid'
+import { FILE_UNREADABLE_ERROR, readIntoMemory, uploadApplicantFile } from '../lib/fileUpload'
 
 const inputClasses = 'w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cethos-teal focus:border-cethos-teal'
 const selectClasses = inputClasses
 
 const PROFILE_UPLOAD_ERROR =
-  'Your company profile could not be uploaded, so the application was not sent. Check your internet connection, choose the file again and submit again. If it still fails, email vm@cethos.com.'
+  'Your company profile could not be uploaded, so the application was not sent. Check your internet connection and submit again, or use another browser or device. If it still fails, email vm@cethos.com.'
 const PROFILE_MISSING_ERROR = 'Please upload your company profile PDF before submitting (max 10MB).'
 const PROFILE_NOT_PDF_ERROR = 'Only PDF format is accepted for the company profile.'
 const PROFILE_TOO_LARGE_ERROR = 'Company profile is too large — maximum 10MB.'
@@ -100,14 +100,17 @@ export function AgencyForm() {
     form.setValue('servicesOffered', next as ServiceValue[], { shouldValidate: true })
   }
 
-  const handleProfileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
+  const handleProfileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target
+    const file = input.files?.[0]
     if (!file) return
     const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')
     if (!isPdf) { setSubmitError(PROFILE_NOT_PDF_ERROR); e.target.value = ''; return }
     if (file.size > 10 * 1024 * 1024) { setSubmitError(PROFILE_TOO_LARGE_ERROR); e.target.value = ''; return }
+    const copy = await readIntoMemory(file)
+    if (!copy) { setSubmitError(FILE_UNREADABLE_ERROR); input.value = ''; return }
     setSubmitError(null)
-    setProfileFile(file)
+    setProfileFile(copy)
   }
 
   const uploadProfileIfPresent = async (): Promise<string | null> => {
@@ -118,11 +121,9 @@ export function AgencyForm() {
     // valid UUID; the agency vs CV distinction lives on the application
     // row's applicant_type, not the storage path.
     const path = `${clientUuid}/profile_${sanitized}`
-    const { error } = await supabase.storage
-      .from('cvp-applicant-cvs')
-      .upload(path, profileFile, { cacheControl: '3600', upsert: false })
+    const error = await uploadApplicantFile(path, profileFile)
     if (error) {
-      console.error('Profile upload failed:', error.message)
+      console.error('Profile upload failed:', error)
       setSubmitError(PROFILE_UPLOAD_ERROR)
       return null
     }

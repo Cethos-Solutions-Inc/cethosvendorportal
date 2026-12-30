@@ -14,6 +14,16 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '2026.12.5',
+    date: '2026-12-30',
+    summary: 'Uploading a CV fails less often.',
+    changes: [
+      'If the file was moved, changed or synced after you chose it, the browser could not send it and the application stopped. The form now keeps its own copy as soon as you choose the file.',
+      'If a file cannot be read, the form says so when you choose it.',
+      'If the connection drops during the upload, the form tries again by itself.',
+    ],
+  },
+  {
     version: '2026.12.4',
     date: '2026-12-30',
     summary: 'The page no longer stays blank when a part of it is slow or cannot load.',

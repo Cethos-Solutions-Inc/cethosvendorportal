@@ -16,7 +16,6 @@ import { useLanguages } from '../hooks/useLanguages'
 import { useFormDraft } from '../hooks/useFormDraft'
 import { clearAllDrafts, latestDraftRole } from '../lib/applicationDraft'
 import { SearchableSelect } from '../components/SearchableSelect'
-import { supabase } from '../lib/supabase'
 import {
   translatorSchema,
   cognitiveDebriefingSchema,
@@ -71,12 +70,13 @@ import {
 } from '../lib/roles'
 import type { RoleType } from '../types/application'
 import { randomUuid } from '../lib/uuid'
+import { FILE_UNREADABLE_ERROR, readIntoMemory, uploadApplicantFile } from '../lib/fileUpload'
 
 const inputClasses = 'w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cethos-teal focus:border-cethos-teal'
 const selectClasses = inputClasses
 
 const CV_UPLOAD_ERROR =
-  'Your CV could not be uploaded, so the application was not sent. Check your internet connection, choose the file again and submit again. If it still fails, email vm@cethos.com.'
+  'Your CV could not be uploaded, so the application was not sent. Check your internet connection and submit again, or use another browser or device. If it still fails, email vm@cethos.com.'
 const CV_MISSING_ERROR = 'Please upload your CV before submitting (PDF only, max 10MB).'
 const CV_NOT_PDF_ERROR = 'Only PDF format is accepted. If you have a DOCX, please export to PDF first.'
 const CV_TOO_LARGE_ERROR = 'CV is too large — maximum 10MB.'
@@ -412,8 +412,9 @@ export function Apply({ defaultRole }: { defaultRole?: RoleType } = {}) {
     form.setValue(field, updated, { shouldValidate: true })
   }, [])
 
-  const handleCvUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
+  const handleCvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target
+    const file = input.files?.[0]
     if (!file) return
     // PDF-only — Anthropic document input requires PDF and accepting DOCX would
     // need a server-side conversion step we explicitly chose not to build.
@@ -429,8 +430,14 @@ export function Apply({ defaultRole }: { defaultRole?: RoleType } = {}) {
       e.target.value = ''
       return
     }
+    const copy = await readIntoMemory(file)
+    if (!copy) {
+      setSubmitError(FILE_UNREADABLE_ERROR)
+      input.value = ''
+      return
+    }
     setSubmitError(null)
-    setCvFile(file)
+    setCvFile(copy)
   }
 
   // Uploads the applicant's CV to the cvp-applicant-cvs bucket.
@@ -443,13 +450,11 @@ export function Apply({ defaultRole }: { defaultRole?: RoleType } = {}) {
     const clientUuid = randomUuid()
     const sanitized = cvFile.name.replace(/[^a-zA-Z0-9.\-_]/g, '_')
     const path = `${clientUuid}/${sanitized}`
-    const { error } = await supabase.storage
-      .from('cvp-applicant-cvs')
-      .upload(path, cvFile, { cacheControl: '3600', upsert: false })
+    const error = await uploadApplicantFile(path, cvFile)
     if (error) {
       // The CV is required, so every submit handler stops here. Always say why:
       // without a message, "Submit" appears to do nothing.
-      console.error('CV upload failed:', error.message)
+      console.error('CV upload failed:', error)
       setSubmitError(CV_UPLOAD_ERROR)
       return null
     }
@@ -458,17 +463,22 @@ export function Apply({ defaultRole }: { defaultRole?: RoleType } = {}) {
 
   // Clinician supporting documents — accept multiple PDFs (licence, degree,
   // board-cert scans). Same PDF-only / 10MB rule as the CV.
-  const handleDocsAdd = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files ?? [])
+  const handleDocsAdd = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target
+    const files = Array.from(input.files ?? [])
     const valid: File[] = []
+    let unreadable = false
     for (const file of files) {
       const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')
       if (!isPdf) { setSubmitError(CV_NOT_PDF_ERROR); continue }
       if (file.size > 10 * 1024 * 1024) { setSubmitError(CV_TOO_LARGE_ERROR); continue }
-      valid.push(file)
+      const copy = await readIntoMemory(file)
+      if (copy) valid.push(copy)
+      else unreadable = true
     }
     if (valid.length) { setSubmitError(null); setDocFiles((prev) => [...prev, ...valid]) }
-    e.target.value = ''
+    if (unreadable) setSubmitError(FILE_UNREADABLE_ERROR)
+    input.value = ''
   }
 
   const removeDoc = (idx: number) => setDocFiles((prev) => prev.filter((_, i) => i !== idx))
@@ -481,11 +491,9 @@ export function Apply({ defaultRole }: { defaultRole?: RoleType } = {}) {
       const clientUuid = randomUuid()
       const sanitized = f.name.replace(/[^a-zA-Z0-9.\-_]/g, '_')
       const path = `${clientUuid}/doc_${sanitized}`
-      const { error } = await supabase.storage
-        .from('cvp-applicant-cvs')
-        .upload(path, f, { cacheControl: '3600', upsert: false })
+      const error = await uploadApplicantFile(path, f)
       if (!error) paths.push(path)
-      else console.error('Document upload failed:', error.message)
+      else console.error('Document upload failed:', error)
     }
     return paths
   }
@@ -599,11 +607,9 @@ export function Apply({ defaultRole }: { defaultRole?: RoleType } = {}) {
         const clientUuid = randomUuid()
         const sanitized = cogSampleFile.name.replace(/[^a-zA-Z0-9.\-_]/g, '_')
         const path = `${clientUuid}/sample_${sanitized}`
-        const { error: sampleErr } = await supabase.storage
-          .from('cvp-applicant-cvs')
-          .upload(path, cogSampleFile, { cacheControl: '3600', upsert: false })
+        const sampleErr = await uploadApplicantFile(path, cogSampleFile)
         if (!sampleErr) cogSamplePath = path
-        else console.error('Sample report upload failed:', sampleErr.message)
+        else console.error('Sample report upload failed:', sampleErr)
       }
 
       const payload = {
@@ -1330,10 +1336,13 @@ export function Apply({ defaultRole }: { defaultRole?: RoleType } = {}) {
                         type="file"
                         accept=".pdf,.docx,.doc"
                         className="sr-only"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0]
+                        onChange={async (e) => {
+                          const input = e.target
+                          const file = input.files?.[0]
                           if (file && file.size <= 10 * 1024 * 1024) {
-                            setCogSampleFile(file)
+                            const copy = await readIntoMemory(file)
+                            if (copy) setCogSampleFile(copy)
+                            else { setSubmitError(FILE_UNREADABLE_ERROR); input.value = '' }
                           }
                         }}
                       />
