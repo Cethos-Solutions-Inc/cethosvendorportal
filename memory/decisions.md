@@ -9,7 +9,7 @@ Append new entries at the top (newest first). For each:
 ### 2026-12-30 — A new language goes in three lists
 - **Added (Raminder):** Twi `tw`, Ga `gaa`, Nankam `gur-nank`, Dholuo `luo`. Kasem `xsm` and Farefare `gur-GH` were in the `languages` table only.
 - **Where:** the `languages` table (application form), `client/pages/admin/vendor-detail/data/languages.ts` in the admin repo, `apps/vendor/src/data/languages.ts` in the vendor repo. Same code, uppercase in the two files.
-- **Note:** the native-language rule compares the part before the hyphen, so Nankam and Farefare (both `gur`) count as the same language.
+- **Note:** the native-language rule (admin repo) keeps Nankam and Farefare apart although both codes start with `gur`.
 
 ### 2026-12-23 — Phone numbers our SMS can't reach are saved as "not verified" (vendor v2026.12.9)
 - **Context:** Twilio refuses our verification SMS to Bangladesh (error 21612), so those vendors could never save a phone. Raminder chose "Save it as not verified".
