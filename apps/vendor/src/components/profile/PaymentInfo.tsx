@@ -22,7 +22,7 @@ const PAYMENT_METHODS = [
   { value: "paypal", label: "PayPal" },
 ] as const;
 
-// Both bank routes are superseded by the Airwallex form once it is available.
+// Both bank routes are superseded by the Airwallex form, also while it loads.
 // Wire Transfer matters as much as Direct Deposit here: details typed into
 // these free-text fields are not a payout account Cethos can actually pay from,
 // so a vendor who picks either one looks set up while being unpayable. Wires
@@ -56,7 +56,6 @@ export function PaymentInfo() {
   // bank options are hidden for them (kept selectable if one is already their
   // saved method, so the dropdown never renders blank / silently drops it, and
   // a notice points them at the form instead).
-  const [awxEnabled, setAwxEnabled] = useState(false);
   // Whether an Airwallex payout account is already saved. Drives the wording of
   // that notice: "add your details" vs "these fields are no longer used".
   const [awxOnFile, setAwxOnFile] = useState(false);
@@ -235,12 +234,10 @@ export function PaymentInfo() {
 
       {/* Airwallex embedded bank form ("Bank Transfer") — the server decides
           whether it is available (see manage-vendor-payments
-          awx_embedded_enabled). When it is, it replaces both manual bank
-          options below. */}
+          awx_embedded_enabled). It replaces both manual bank options below. */}
       {sessionToken && (
         <AirwallexEmbeddedBank
           sessionToken={sessionToken}
-          onEnabledChange={setAwxEnabled}
           onDetailsOnFileChange={setAwxOnFile}
         />
       )}
@@ -260,14 +257,14 @@ export function PaymentInfo() {
             {PAYMENT_METHODS.filter(
               // Bank transfers go through the Airwallex form above; hide both
               // manual bank options unless one is already the saved method.
-              (m) => !(awxEnabled && AIRWALLEX_SUPERSEDED_METHODS.has(m.value) && method !== m.value),
+              (m) => !AIRWALLEX_SUPERSEDED_METHODS.has(m.value) || originalSnapshot?.method === m.value,
             ).map((m) => (
               <option key={m.value} value={m.value}>
                 {m.label}
               </option>
             ))}
           </select>
-          {awxEnabled && AIRWALLEX_SUPERSEDED_METHODS.has(method) && (
+          {AIRWALLEX_SUPERSEDED_METHODS.has(method) && (
             <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
               {awxOnFile ? (
                 <>
@@ -304,7 +301,7 @@ export function PaymentInfo() {
         )}
 
         {method === "bank_transfer" && (
-          <div className="space-y-4">
+          <fieldset disabled className="space-y-4 opacity-60">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Bank Name
@@ -351,11 +348,11 @@ export function PaymentInfo() {
                 />
               </div>
             </div>
-          </div>
+          </fieldset>
         )}
 
         {method === "wire_transfer" && (
-          <div className="space-y-4">
+          <fieldset disabled className="space-y-4 opacity-60">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Bank Name
@@ -404,7 +401,7 @@ export function PaymentInfo() {
                 className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
             </div>
-          </div>
+          </fieldset>
         )}
 
         {method === "cheque" && (

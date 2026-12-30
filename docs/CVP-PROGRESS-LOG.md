@@ -1677,3 +1677,8 @@ side (same session): `cvp-submit-application` validates + stores them in
 
 ### 2026-12-30 — Payment step in the dashboard checklist (vendor v2026.12.12)
 - netlify/functions/get-profile.ts: the payment step also counts a saved Airwallex or PayPal account in vendor_payout_details (existence only). PR 386 changed only the edge function vendor-get-profile, which the live portal does not call.
+
+### 2026-12-30 — Payment step opens the Airwallex form (vendor v2026.12.13)
+- VendorDashboard.tsx: an open "Add payment information" step links to /payment.
+- PaymentInfo.tsx, AirwallexEmbeddedBank.tsx: the older bank options are never offered (before, they showed until the Airwallex check had answered, and stayed if it failed); saved older bank fields are read-only; a message shows when the Airwallex form cannot load.
+- netlify/functions/get-profile.ts: the step is done with a saved payout account, PayPal or cheque, not with bank details from the older fields. update-payment-info.ts refuses a switch to the older bank methods.

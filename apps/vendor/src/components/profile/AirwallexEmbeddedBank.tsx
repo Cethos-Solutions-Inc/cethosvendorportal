@@ -53,6 +53,7 @@ export function AirwallexEmbeddedBank({
   onDetailsOnFileChange?: (onFile: boolean) => void;
 }) {
   const [enabled, setEnabled] = useState(false);
+  const [checked, setChecked] = useState(false);
   const [summary, setSummary] = useState<string | null>(null);
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -77,7 +78,8 @@ export function AirwallexEmbeddedBank({
       .catch(() => {
         setEnabled(false);
         onEnabledChange?.(false);
-      });
+      })
+      .finally(() => setChecked(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionToken]);
 
@@ -145,7 +147,21 @@ export function AirwallexEmbeddedBank({
     }
   }, [sessionToken]);
 
-  if (!enabled) return null;
+  if (!checked) return null;
+
+  // The older bank fields are closed, so say what to do instead of leaving the
+  // vendor without any bank option.
+  if (!enabled) {
+    return (
+      <div className="mb-6 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+        <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
+        <p>
+          The bank details form could not be loaded. Reload the page. If it still does not appear, email{" "}
+          <a href="mailto:vm@cethos.com" className="underline">vm@cethos.com</a>.
+        </p>
+      </div>
+    );
+  }
 
   // The server's masked summary is a single line ("Name · IN · INR · …3503"),
   // not an object — render it as-is. (Iterating a string with Object.entries

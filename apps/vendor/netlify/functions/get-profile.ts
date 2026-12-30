@@ -192,7 +192,9 @@ export const handler = async (event: {
       availability: !!vendor.availability_status,
       languages: languagePairs.some((lp) => lp.is_active),
       rates: rates.length > 0,
-      payment: !!paymentInfo?.payment_method || hasPayoutDetails,
+      // Bank details typed into the older fields can't be used to pay, so they
+      // don't complete the step: the vendor has to use the Airwallex form.
+      payment: hasPayoutDetails || ["paypal", "cheque"].includes(paymentInfo?.payment_method ?? ""),
       iso_native_languages: Array.isArray(vendor.native_languages) && vendor.native_languages.length > 0,
       iso_years_experience: vendor.years_experience != null,
       iso_specializations: Array.isArray(vendor.specializations) && (vendor.specializations as unknown[]).length > 0,
