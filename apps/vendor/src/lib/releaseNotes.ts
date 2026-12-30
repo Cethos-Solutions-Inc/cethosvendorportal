@@ -23,6 +23,14 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2026.12.12",
+    date: "2026-12-30",
+    summary: "The dashboard checklist counts bank details saved in the Airwallex form.",
+    changes: [
+      "\"Add payment information\" stayed open after the bank details were saved. It is now marked as done. You do not need to enter your details again.",
+    ],
+  },
+  {
     version: "2026.12.11",
     date: "2026-12-30",
     summary: "The language lists in your profile are in alphabetical order.",

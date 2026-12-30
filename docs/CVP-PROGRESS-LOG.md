@@ -1674,3 +1674,6 @@ side (same session): `cvp-submit-application` validates + stores them in
 
 ### 2026-12-30 — Language lists in alphabetical order (vendor v2026.12.11)
 - data/languages.ts: the 2026-07-03 additions (Haitian Creole, Kinyarwanda, Tigrinya and others) were shown after Zulu. `LANGUAGES` is now sorted by group on export; the same 189 codes, nothing added or removed.
+
+### 2026-12-30 — Payment step in the dashboard checklist (vendor v2026.12.12)
+- netlify/functions/get-profile.ts: the payment step also counts a saved Airwallex or PayPal account in vendor_payout_details (existence only). PR 386 changed only the edge function vendor-get-profile, which the live portal does not call.

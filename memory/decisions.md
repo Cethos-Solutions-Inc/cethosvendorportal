@@ -419,3 +419,7 @@ Four vendor bug reports (Jul–Nov 2026) said currency / VAT / years of experien
 ## 2026-12-30 — Application files are copied into memory when chosen (recruitment v2026.12.5)
 - A `File` from a file input only points at the file on the device. If it moves, changes or loses its permission before "Submit", the browser sends nothing and the server logs only the preflight (OPTIONS 200, no POST). Always upload through `lib/fileUpload.ts`.
 - To find such cases in the logs, look for an OPTIONS without a POST on the same path; there is no failed request.
+
+## 2026-12-30 — The vendor portal reads its profile from `get-profile.ts`, not from the edge function (vendor v2026.12.12)
+- The payment fix of the same day (PR 386) was made in the edge function `vendor-get-profile`. The live portal calls `/sb/get-profile`, which runs `apps/vendor/netlify/functions/get-profile.ts` (served by Vercel), so vendors saw no change. The check is now in that file too.
+- Before changing a vendor-facing edge function, look in `apps/vendor/netlify/functions/` for a port. The real calls appear in the Vercel logs, not in the Supabase function logs.
