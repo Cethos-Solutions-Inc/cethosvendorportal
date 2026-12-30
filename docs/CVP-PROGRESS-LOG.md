@@ -19,6 +19,11 @@ Format: newest sessions at the top.
 - An applicant in South Africa saw only a blank page. Two ways to get a blank page were reproduced: the Google Fonts `@import` in `index.css` blocked the page while the font server did not answer, and a script file that fails to load left `#root` empty.
 - Font moved to `index.html` (non-blocking), loading and help text inside `#root`, `ErrorBoundary`, and `randomUuid()` for browsers without `crypto.randomUUID`.
 
+## Session — December 30, 2026 (Profile checklist, edge function vendor-get-profile)
+
+- "Add payment information" is ticked when a payout account is on file in `vendor_payout_details` (Airwallex form), not only when `vendor_payment_info.payment_method` is set. 70 vendors were affected.
+- "Set your availability" is ticked for "Available" too; it could never be ticked for vendors who are available.
+
 ## Session — December 22, 2026 (Acholi on vendor profile, v2026.12.8)
 
 - Added Acholi to `apps/vendor/src/data/languages.ts`.

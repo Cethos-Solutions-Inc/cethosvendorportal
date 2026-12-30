@@ -100,6 +100,14 @@ serve(async (req: Request) => {
       .eq("vendor_id", session.vendor_id)
       .single();
 
+    // The Airwallex form saves the bank account here, not in
+    // vendor_payment_info. Existence only: never return payout details.
+    const { count: payoutCount } = await supabase
+      .from("vendor_payout_details")
+      .select("vendor_id", { count: "exact", head: true })
+      .eq("vendor_id", session.vendor_id)
+      .or("beneficiary.not.is.null,paypal_receiver_email.not.is.null");
+
     // Fetch cvp_translators data if exists (for profile completeness, tier, etc.)
     const { data: translatorProfile } = await supabase
       .from("cvp_translators")
@@ -124,10 +132,10 @@ serve(async (req: Request) => {
       // Onboarding steps (profile photo removed — no uploader exists and it's
       // not required for a translation vendor or ISO 17100; was an unreachable
       // completeness step. Bug 482f3dfa.)
-      availability: !!vendor.availability_status && vendor.availability_status !== "available",
+      availability: !!vendor.availability_status,
       languages: (languagePairs || []).some((lp: Record<string, unknown>) => lp.is_active),
       rates: (rates || []).length > 0,
-      payment: !!paymentInfo?.payment_method,
+      payment: !!paymentInfo?.payment_method || (payoutCount ?? 0) > 0,
       // ISO 17100 evidence steps. Mirror the slugs from the admin doc-
       // request modal so each step's "Edit" CTA can deep-link to the same
       // affordance on /profile (or to an active /iso-evidence/:token).

@@ -409,3 +409,6 @@ Four vendor bug reports (Jul–Nov 2026) said currency / VAT / years of experien
 
 ## 2026-12-30 — The recruitment page must never be blank (recruitment v2026.12.4)
 - Nothing outside our own site may block the first paint (no CSS `@import` of fonts), and `#root` always carries a loading or help text until React starts. The applicant's own cause is not confirmed; the same blank page occurs in the builds before and after the two releases of 30 December.
+
+## 2026-12-30 — Two places hold vendor payout details (vendor-get-profile)
+- The Airwallex form writes to `vendor_payout_details`; the older form writes to `vendor_payment_info`. Any check for "payment details on file" must look at both, and must never return the details themselves.
