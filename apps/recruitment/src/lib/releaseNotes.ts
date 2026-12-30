@@ -14,6 +14,17 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '2026.12.2',
+    date: '2026-12-30',
+    summary:
+      'The application forms keep your answers if the page reloads.',
+    changes: [
+      'On phones, leaving the form to look for a file could reload the page and remove every answer. Answers are now kept on your device for 2 hours and put back when the page reloads.',
+      'Files, consents, signatures, licence numbers and tax numbers are not kept. Add them again after a reload.',
+      'A "Clear my answers" button removes the kept answers. They are also removed when you submit.',
+    ],
+  },
+  {
     version: '2026.12.1',
     date: '2026-12-22',
     summary:

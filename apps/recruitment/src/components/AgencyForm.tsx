@@ -8,7 +8,10 @@ import { FormSection } from './FormSection'
 import { FormField } from './FormField'
 import { MultiSelect } from './MultiSelect'
 import { ConsentSection } from './FormHelpers'
+import { DraftNotice } from './DraftNotice'
 import { useLanguages } from '../hooks/useLanguages'
+import { useFormDraft } from '../hooks/useFormDraft'
+import { clearAllDrafts } from '../lib/applicationDraft'
 import { supabase } from '../lib/supabase'
 import { agencyApplicationSchema } from '../lib/schemas'
 import type { AgencyApplicationFormData } from '../lib/schemas'
@@ -69,6 +72,17 @@ export function AgencyForm() {
     name: 'languagePairs',
   })
 
+  // Keep answers when a phone reloads the page (see lib/applicationDraft).
+  const restored = useFormDraft('agency', form)
+  const [draftsCleared, setDraftsCleared] = useState(false)
+  const handleClearAnswers = () => {
+    form.reset()
+    clearAllDrafts()
+    setProfileFile(null)
+    setSubmitError(null)
+    setDraftsCleared(true)
+  }
+
   type ServiceValue = 'translation' | 'interpretation' | 'transcription' | 'cognitive_debriefing'
   const services = (form.watch('servicesOffered') ?? []) as string[]
   const hasTranslation = services.includes('translation')
@@ -125,6 +139,7 @@ export function AgencyForm() {
       )
       const result = await response.json()
       if (!result.success) throw new Error(result.error ?? 'Submission failed')
+      clearAllDrafts()
       navigate('/apply/confirmation', { state: { applicationNumber: result.data.applicationNumber } })
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
@@ -160,6 +175,8 @@ export function AgencyForm() {
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit, handleInvalid)} className="space-y-6">
+      <DraftNotice restored={restored && !draftsCleared} onClear={handleClearAnswers} />
+
       {/* Services Offered */}
       <FormSection title="Services Offered" description="Select every service your agency provides. You can pick more than one.">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

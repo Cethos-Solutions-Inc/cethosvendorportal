@@ -40,6 +40,9 @@ export function PrivacyPolicy() {
             <li>Application metadata: IP address, browser user-agent, timestamps, application status, and internal staff review notes.</li>
             <li>Skills-test data: the content of any test you voluntarily submit during our assessment process, along with AI-generated and human-generated assessment results.</li>
           </ul>
+          <p className="text-gray-700 leading-relaxed">
+            Before you submit, your answers are kept only in your own browser, so they are not lost if the page reloads. This draft is not sent to us. It is deleted when you submit or choose &ldquo;Clear my answers&rdquo;. It expires 2 hours after your last change and is deleted the next time this site is opened in that browser. Files, consents, signatures, licence numbers and tax numbers are not kept in it.
+          </p>
         </section>
 
         <section className="space-y-3">

@@ -1650,3 +1650,6 @@ side (same session): `cvp-submit-application` validates + stores them in
 
 ### 2026-12-29 — CV upload from phones on /onboarding (vendor v2026.12.10)
 - hooks/useOnboardingGate.ts: `refresh()` no longer sets `loading`; only the first load (or a new session) does. The visibility re-check on OnboardingPage used to swap the page for a spinner when a phone's file picker closed, which removed the file input before its change event, so the CV was dropped without a request or an error (bug reports c30f7efc, probably 42bcd33d). No server change.
+
+### 2026-12-30 — Application forms keep answers after a reload (recruitment v2026.12.2)
+- lib/applicationDraft.ts + hooks/useFormDraft.ts: /apply, /clinicians and /apply/agency save a draft in localStorage and restore it on load. Expires 2 hours after the last change, deleted on submit or "Clear my answers". Files, consents, signatures, licence numbers and tax ID are never stored (NEVER_STORED). New sensitive form fields must be added to that list.

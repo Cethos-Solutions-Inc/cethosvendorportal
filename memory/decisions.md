@@ -400,3 +400,6 @@ Four vendor bug reports (Jul–Nov 2026) said currency / VAT / years of experien
 
 ## 2026-12-29 — Onboarding re-checks must not unmount the page (vendor v2026.12.10)
 - A background re-check (`useOnboardingGate().refresh`) must never show the full-page spinner: on phones the page becomes visible just before the picked file is delivered, and unmounting the file input loses the file silently. Separate from the 17 Sep to 22 Dec CV damage (that was the server upload path).
+
+## 2026-12-30 — Application form drafts stay in the browser (recruitment v2026.12.2)
+- An applicant lost all answers on a phone when leaving the form to find a file: nothing was kept across a page reload. Fix: a draft in localStorage (session storage is not guaranteed to survive the phone closing the browser), limited to 2 hours because devices are shared, without consents, signatures, licence numbers or tax IDs. Nothing is sent to the server before submit.
