@@ -6,6 +6,11 @@ Architectural, product, and business decisions made in this project — with rat
 Append new entries at the top (newest first). For each:
 
 ```
+### 2026-12-30 — A new language goes in three lists
+- **Added (Raminder):** Twi `tw`, Ga `gaa`, Nankam `gur-nank`, Dholuo `luo`. Kasem `xsm` and Farefare `gur-GH` were in the `languages` table only.
+- **Where:** the `languages` table (application form), `client/pages/admin/vendor-detail/data/languages.ts` in the admin repo, `apps/vendor/src/data/languages.ts` in the vendor repo. Same code, uppercase in the two files.
+- **Note:** the native-language rule compares the part before the hyphen, so Nankam and Farefare (both `gur`) count as the same language.
+
 ### 2026-12-23 — Phone numbers our SMS can't reach are saved as "not verified" (vendor v2026.12.9)
 - **Context:** Twilio refuses our verification SMS to Bangladesh (error 21612), so those vendors could never save a phone. Raminder chose "Save it as not verified".
 - **Decision:** on 21612 / 21408 only, `vendor-verify-phone` saves the number and copies it to `vendors.sms_unreachable_phone`. The phone is "not verified" while the two columns are equal, so any later edit of `vendors.phone` drops the marker by itself. APIs return this as `phone_unverified`. Codes for such vendors go by email only (login falls back to email, NDA phone channel refused).

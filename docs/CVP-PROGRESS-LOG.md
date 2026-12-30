@@ -1682,3 +1682,6 @@ side (same session): `cvp-submit-application` validates + stores them in
 - VendorDashboard.tsx: an open "Add payment information" step links to /payment.
 - PaymentInfo.tsx, AirwallexEmbeddedBank.tsx: the older bank options are never offered (before, they showed until the Airwallex check had answered, and stayed if it failed); saved older bank fields are read-only; a message shows when the Airwallex form cannot load.
 - netlify/functions/get-profile.ts: the step is done with a saved payout account, PayPal or cheque, not with bank details from the older fields. update-payment-info.ts refuses a switch to the older bank methods.
+
+### 2026-12-30 — Six African languages in the vendor profile lists (vendor v2026.12.14)
+- data/languages.ts: Twi, Ga, Nankam, Dholuo, Kasem, Farefare, with the codes of the `languages` table.

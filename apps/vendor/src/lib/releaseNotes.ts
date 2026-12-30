@@ -23,6 +23,14 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2026.12.14",
+    date: "2026-12-30",
+    summary: "Six more African languages can be chosen on your profile.",
+    changes: [
+      "Twi (Akan), Ga (Ghana), Nankam (Nankani), Dholuo (Luo), Kasem and Farefare are in the lists for language pairs and native language.",
+    ],
+  },
+  {
     version: "2026.12.13",
     date: "2026-12-30",
     summary: "\"Add payment information\" opens the bank details form.",

@@ -367,6 +367,14 @@ const LANGUAGE_LIST: LanguageEntry[] = [
   { code: "TK", name: "Turkmen", group: "Turkmen" },
   { code: "UG", name: "Uyghur", group: "Uyghur" },
   { code: "YI", name: "Yiddish", group: "Yiddish" },
+
+  // Ghana and Kenya languages, same codes as the `languages` table (2026-12-30)
+  { code: "LUO", name: "Dholuo (Luo)", group: "Dholuo" },
+  { code: "GUR-GH", name: "Farefare", group: "Farefare" },
+  { code: "GAA", name: "Ga (Ghana)", group: "Ga" },
+  { code: "XSM", name: "Kasem", group: "Kasem" },
+  { code: "GUR-NANK", name: "Nankam (Nankani)", group: "Nankam" },
+  { code: "TW", name: "Twi (Akan)", group: "Twi" },
 ];
 
 /** The list as every picker shows it: groups in alphabetical order. The sort is
