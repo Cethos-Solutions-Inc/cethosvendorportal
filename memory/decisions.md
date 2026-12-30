@@ -423,3 +423,6 @@ Four vendor bug reports (Jul–Nov 2026) said currency / VAT / years of experien
 ## 2026-12-30 — The vendor portal reads its profile from `get-profile.ts`, not from the edge function (vendor v2026.12.12)
 - The payment fix of the same day (PR 386) was made in the edge function `vendor-get-profile`. The live portal calls `/sb/get-profile`, which runs `apps/vendor/netlify/functions/get-profile.ts` (served by Vercel), so vendors saw no change. The check is now in that file too.
 - Before changing a vendor-facing edge function, look in `apps/vendor/netlify/functions/` for a port. The real calls appear in the Vercel logs, not in the Supabase function logs.
+
+## 2026-12-30 — Bank details only through the Airwallex form (vendor v2026.12.13)
+- Raminder: "Payment information, especially the banking information loads the airwallex form". Details in the older fields (`vendor_payment_info`, bank_transfer or wire_transfer) can't be used to pay, so they don't complete the checklist step. On 30 December, 375 vendors (243 active) had only those.

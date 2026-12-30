@@ -63,7 +63,7 @@ const PROFILE_STEPS = [
   { key: "availability", label: "Set your availability", icon: CalendarCheck },
   { key: "languages", label: "Add language pairs", icon: Languages },
   { key: "rates", label: "Configure services & rates", icon: Settings },
-  { key: "payment", label: "Add payment information", icon: CreditCard },
+  { key: "payment", label: "Add payment information", icon: CreditCard, link: "/payment" },
   // ISO 17100 references — mirrors the doc-request modal so vendors see
   // the same checklist Cethos assesses against.
   { key: "iso_native_languages", label: "Declare native language(s) (ISO 17100)", icon: BookOpen },
@@ -256,7 +256,9 @@ export function VendorDashboard() {
             />
           </div>
           <div className="space-y-2">
-            {PROFILE_STEPS.map(({ key, label, icon: StepIcon }) => {
+            {PROFILE_STEPS.map((step) => {
+              const { key, label, icon: StepIcon } = step;
+              const link = "link" in step ? step.link : null;
               const done = !!completedSteps[key];
               return (
                 <div key={key} className="flex items-center gap-2.5 text-sm text-gray-500">
@@ -266,7 +268,11 @@ export function VendorDashboard() {
                     <div className="w-4 h-4 rounded-full border-2 border-gray-200 flex-shrink-0" />
                   )}
                   <StepIcon className="w-3.5 h-3.5 text-gray-400" />
-                  <span className={done ? "line-through text-gray-400" : ""}>{label}</span>
+                  {link && !done ? (
+                    <Link to={link} className="text-teal-700 underline">{label}</Link>
+                  ) : (
+                    <span className={done ? "line-through text-gray-400" : ""}>{label}</span>
+                  )}
                 </div>
               );
             })}

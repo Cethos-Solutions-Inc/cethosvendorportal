@@ -23,6 +23,16 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2026.12.13",
+    date: "2026-12-30",
+    summary: "\"Add payment information\" opens the bank details form.",
+    changes: [
+      "The step in the dashboard checklist is now a link to the Payment page, where you add your bank details in the Airwallex form.",
+      "Bank details typed into the older fields can't be used to pay you. If you have only those, the step is open again: add your bank details in the Airwallex form.",
+      "The older bank fields can be read but no longer changed. PayPal and cheque work as before.",
+    ],
+  },
+  {
     version: "2026.12.12",
     date: "2026-12-30",
     summary: "The dashboard checklist counts bank details saved in the Airwallex form.",

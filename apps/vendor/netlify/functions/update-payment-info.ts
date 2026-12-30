@@ -76,6 +76,15 @@ export const handler = async (event: {
       [vendor_id],
     );
 
+    // Bank details go only through the Airwallex form. A vendor who already has
+    // one of the older bank methods can still save currency and notes.
+    if (
+      (body.payment_method === "bank_transfer" || body.payment_method === "wire_transfer") &&
+      existing[0]?.payment_method !== body.payment_method
+    ) {
+      return err("Add your bank details in the Bank Transfer form at the top of this page. Reload the page if you do not see it.", 400);
+    }
+
     if (existing[0]) {
       // Require explicit acknowledgement when payout routing changes on an
       // existing record — invoice_notes-only updates are exempt.
