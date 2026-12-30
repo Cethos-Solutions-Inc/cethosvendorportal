@@ -23,6 +23,14 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2026.12.11",
+    date: "2026-12-30",
+    summary: "The language lists in your profile are in alphabetical order.",
+    changes: [
+      "Some languages, such as Haitian Creole, Kinyarwanda and Tigrinya, were at the end of the list, after Zulu. Every language is now in its alphabetical place.",
+    ],
+  },
+  {
     version: "2026.12.10",
     date: "2026-12-29",
     summary: "Uploading your CV from a phone works on the activation page.",

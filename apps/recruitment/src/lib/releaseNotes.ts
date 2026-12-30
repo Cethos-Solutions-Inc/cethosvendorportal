@@ -14,6 +14,16 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '2026.12.4',
+    date: '2026-12-30',
+    summary: 'The page no longer stays blank when a part of it is slow or cannot load.',
+    changes: [
+      'The page no longer waits for the font from Google. If the font does not load, the page shows in a standard font.',
+      'While the page loads, it says so. If it cannot load or stops working, it says what to do and gives vm@cethos.com as the contact.',
+      'Files can be uploaded from phone browsers from before 2022.',
+    ],
+  },
+  {
     version: '2026.12.3',
     date: '2026-12-30',
     summary: 'The application forms tell you when your CV could not be uploaded.',

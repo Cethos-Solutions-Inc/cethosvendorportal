@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+/* The web font is loaded in index.html. Do not @import it here: an import
+   blocks the whole page while the font server is slow or unreachable. */
 @import "tailwindcss";
 
 /* CETHOS brand tokens — match the main website. */

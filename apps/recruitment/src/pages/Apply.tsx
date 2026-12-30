@@ -70,6 +70,7 @@ import {
   LV_PROCESS_AREAS,
 } from '../lib/roles'
 import type { RoleType } from '../types/application'
+import { randomUuid } from '../lib/uuid'
 
 const inputClasses = 'w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cethos-teal focus:border-cethos-teal'
 const selectClasses = inputClasses
@@ -439,7 +440,7 @@ export function Apply({ defaultRole }: { defaultRole?: RoleType } = {}) {
       setSubmitError(CV_MISSING_ERROR)
       return null
     }
-    const clientUuid = crypto.randomUUID()
+    const clientUuid = randomUuid()
     const sanitized = cvFile.name.replace(/[^a-zA-Z0-9.\-_]/g, '_')
     const path = `${clientUuid}/${sanitized}`
     const { error } = await supabase.storage
@@ -477,7 +478,7 @@ export function Apply({ defaultRole }: { defaultRole?: RoleType } = {}) {
   const uploadDocs = async (): Promise<string[]> => {
     const paths: string[] = []
     for (const f of docFiles) {
-      const clientUuid = crypto.randomUUID()
+      const clientUuid = randomUuid()
       const sanitized = f.name.replace(/[^a-zA-Z0-9.\-_]/g, '_')
       const path = `${clientUuid}/doc_${sanitized}`
       const { error } = await supabase.storage
@@ -595,7 +596,7 @@ export function Apply({ defaultRole }: { defaultRole?: RoleType } = {}) {
       // both checked the box AND attached a file.
       let cogSamplePath: string | null = null
       if (data.cogPriorDebriefReports && cogSampleFile) {
-        const clientUuid = crypto.randomUUID()
+        const clientUuid = randomUuid()
         const sanitized = cogSampleFile.name.replace(/[^a-zA-Z0-9.\-_]/g, '_')
         const path = `${clientUuid}/sample_${sanitized}`
         const { error: sampleErr } = await supabase.storage

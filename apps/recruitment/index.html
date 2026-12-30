@@ -15,10 +15,50 @@
       href="https://lmzoyezvsjgsxveoakdr.supabase.co/storage/v1/object/public/web-assets/final_favicon_cethosAsset%202.svg"
     />
 
+    <!-- Web font. media="print" keeps it from blocking the page: when the font
+         server is slow or blocked, the page shows in the system font. -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    />
+
     <title>CETHOS Recruitment</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Shown until the app starts; React replaces everything inside #root.
+         Without it, a slow, blocked or failed script is a blank page. -->
+    <div id="root">
+      <div style="max-width: 32rem; margin: 0 auto; padding: 3rem 1.25rem; font-family: system-ui, sans-serif; line-height: 1.5">
+        <p id="boot-loading">Loading the page…</p>
+        <p id="boot-help" style="display: none">
+          The page did not load. Reload it, or open the link in an up-to-date Chrome or Safari
+          browser or on a computer. If it still does not load, write to
+          <a href="mailto:vm@cethos.com" style="text-decoration: underline">vm@cethos.com</a>.
+        </p>
+        <noscript>This page needs JavaScript. Turn it on in your browser and reload the page.</noscript>
+      </div>
+    </div>
+    <script>
+      // Old syntax on purpose: this must also run in browsers too old for the app.
+      (function () {
+        function help() {
+          var box = document.getElementById('boot-help')
+          if (!box) return // the app has started
+          box.style.display = 'block'
+          document.getElementById('boot-loading').style.display = 'none'
+        }
+        // Capture phase, so a script file that fails to load is seen too.
+        window.addEventListener('error', function (e) {
+          var t = e.target
+          if (t === window || (t && t.tagName === 'SCRIPT')) help()
+        }, true)
+        if (!('noModule' in document.createElement('script'))) help()
+        setTimeout(help, 20000)
+      })()
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
