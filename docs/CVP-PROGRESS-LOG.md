@@ -1653,3 +1653,6 @@ side (same session): `cvp-submit-application` validates + stores them in
 
 ### 2026-12-30 — Application forms keep answers after a reload (recruitment v2026.12.2)
 - lib/applicationDraft.ts + hooks/useFormDraft.ts: /apply, /clinicians and /apply/agency save a draft in localStorage and restore it on load. Expires 2 hours after the last change, deleted on submit or "Clear my answers". Files, consents, signatures, licence numbers and tax ID are never stored (NEVER_STORED). New sensitive form fields must be added to that list.
+
+### 2026-12-30 — Message when the CV upload fails (recruitment v2026.12.3)
+- Apply.tsx and AgencyForm.tsx: a failed CV / company profile upload stopped the submit without any message. The form now says the application was not sent and what to do.

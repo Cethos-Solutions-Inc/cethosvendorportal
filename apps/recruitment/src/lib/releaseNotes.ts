@@ -14,6 +14,14 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '2026.12.3',
+    date: '2026-12-30',
+    summary: 'The application forms tell you when your CV could not be uploaded.',
+    changes: [
+      'If the CV or company profile could not be uploaded, the form stopped without a message. It now says that the application was not sent and what to do.',
+    ],
+  },
+  {
     version: '2026.12.2',
     date: '2026-12-30',
     summary:
