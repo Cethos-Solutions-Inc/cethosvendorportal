@@ -32,6 +32,7 @@ import {
   INTERPRETER_SETTINGS,
   TRANSCRIBER_SPECIALIZATIONS,
 } from '../lib/roles'
+import { randomUuid } from '../lib/uuid'
 
 const inputClasses = 'w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cethos-teal focus:border-cethos-teal'
 const selectClasses = inputClasses
@@ -111,7 +112,7 @@ export function AgencyForm() {
 
   const uploadProfileIfPresent = async (): Promise<string | null> => {
     if (!profileFile) { setSubmitError(PROFILE_MISSING_ERROR); return null }
-    const clientUuid = crypto.randomUUID()
+    const clientUuid = randomUuid()
     const sanitized = profileFile.name.replace(/[^a-zA-Z0-9.\-_]/g, '_')
     // Bucket RLS for anon insert requires the first path segment to be a
     // valid UUID; the agency vs CV distinction lives on the application

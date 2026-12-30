@@ -3,11 +3,14 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { purgeExpiredDrafts } from './lib/applicationDraft'
 import App from './App'
+import { ErrorBoundary } from './components/ErrorBoundary'
 
 purgeExpiredDrafts()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 )

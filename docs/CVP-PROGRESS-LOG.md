@@ -14,6 +14,11 @@ Format: newest sessions at the top.
 
 ---
 
+## Session — December 30, 2026 (Blank application page, recruitment v2026.12.4)
+
+- An applicant in South Africa saw only a blank page. Two ways to get a blank page were reproduced: the Google Fonts `@import` in `index.css` blocked the page while the font server did not answer, and a script file that fails to load left `#root` empty.
+- Font moved to `index.html` (non-blocking), loading and help text inside `#root`, `ErrorBoundary`, and `randomUuid()` for browsers without `crypto.randomUUID`.
+
 ## Session — December 22, 2026 (Acholi on vendor profile, v2026.12.8)
 
 - Added Acholi to `apps/vendor/src/data/languages.ts`.
