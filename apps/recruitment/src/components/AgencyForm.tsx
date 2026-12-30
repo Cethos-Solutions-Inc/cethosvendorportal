@@ -36,6 +36,8 @@ import {
 const inputClasses = 'w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cethos-teal focus:border-cethos-teal'
 const selectClasses = inputClasses
 
+const PROFILE_UPLOAD_ERROR =
+  'Your company profile could not be uploaded, so the application was not sent. Check your internet connection, choose the file again and submit again. If it still fails, email vm@cethos.com.'
 const PROFILE_MISSING_ERROR = 'Please upload your company profile PDF before submitting (max 10MB).'
 const PROFILE_NOT_PDF_ERROR = 'Only PDF format is accepted for the company profile.'
 const PROFILE_TOO_LARGE_ERROR = 'Company profile is too large — maximum 10MB.'
@@ -118,7 +120,11 @@ export function AgencyForm() {
     const { error } = await supabase.storage
       .from('cvp-applicant-cvs')
       .upload(path, profileFile, { cacheControl: '3600', upsert: false })
-    if (error) { console.error('Profile upload failed:', error.message); return null }
+    if (error) {
+      console.error('Profile upload failed:', error.message)
+      setSubmitError(PROFILE_UPLOAD_ERROR)
+      return null
+    }
     return path
   }
 

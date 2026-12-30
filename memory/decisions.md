@@ -403,3 +403,6 @@ Four vendor bug reports (Jul–Nov 2026) said currency / VAT / years of experien
 
 ## 2026-12-30 — Application form drafts stay in the browser (recruitment v2026.12.2)
 - An applicant lost all answers on a phone when leaving the form to find a file: nothing was kept across a page reload. Fix: a draft in localStorage (session storage is not guaranteed to survive the phone closing the browser), limited to 2 hours because devices are shared, without consents, signatures, licence numbers or tax IDs. Nothing is sent to the server before submit.
+
+## 2026-12-30 — A blocked submit must always show a message (recruitment v2026.12.3)
+- An applicant reported that submitting "was not going through". Server logs had no failed upload or server error in 24 hours, so the cause for that person is not known. The review found that a failed CV upload ended the submit silently; fixed. Uploads that never reach the server leave no trace in our logs.

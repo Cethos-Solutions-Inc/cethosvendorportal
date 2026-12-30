@@ -74,6 +74,8 @@ import type { RoleType } from '../types/application'
 const inputClasses = 'w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cethos-teal focus:border-cethos-teal'
 const selectClasses = inputClasses
 
+const CV_UPLOAD_ERROR =
+  'Your CV could not be uploaded, so the application was not sent. Check your internet connection, choose the file again and submit again. If it still fails, email vm@cethos.com.'
 const CV_MISSING_ERROR = 'Please upload your CV before submitting (PDF only, max 10MB).'
 const CV_NOT_PDF_ERROR = 'Only PDF format is accepted. If you have a DOCX, please export to PDF first.'
 const CV_TOO_LARGE_ERROR = 'CV is too large — maximum 10MB.'
@@ -444,8 +446,10 @@ export function Apply({ defaultRole }: { defaultRole?: RoleType } = {}) {
       .from('cvp-applicant-cvs')
       .upload(path, cvFile, { cacheControl: '3600', upsert: false })
     if (error) {
-      // Non-fatal: applicant can still submit without CV attached.
+      // The CV is required, so every submit handler stops here. Always say why:
+      // without a message, "Submit" appears to do nothing.
       console.error('CV upload failed:', error.message)
+      setSubmitError(CV_UPLOAD_ERROR)
       return null
     }
     return path
