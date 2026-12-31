@@ -23,6 +23,14 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2026.12.16",
+    date: "2026-12-31",
+    summary: "Buttons are visible again in older browsers.",
+    changes: [
+      "In browsers from before 2023, such as Chrome 109, buttons like \"Verify code\" had white text on white. They now have their colour.",
+    ],
+  },
+  {
     version: "2026.12.15",
     date: "2026-12-31",
     summary: "The Enter key works on the code pages.",

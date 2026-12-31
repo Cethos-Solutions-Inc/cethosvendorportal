@@ -6,6 +6,11 @@ Architectural, product, and business decisions made in this project — with rat
 Append new entries at the top (newest first). For each:
 
 ```
+### 2026-12-31 — CSS gets plain colour fallbacks for old browsers (vendor v2026.12.16)
+- **Decision:** `cssMinify: 'lightningcss'` with `cssTarget` from Chrome 99. Chrome 109 is the last version for Windows 7 and 8, so some vendors cannot update.
+- **Not changed:** the recruitment app. It also uses Tailwind 4, but its buttons use hex theme colours and stay visible; only grey text and borders turn black.
+- **Status:** active
+
 ### 2026-12-31 — Enter submits the code (vendor v2026.12.15)
 - **Decision:** Enter does the same as the button on every code field. No automatic submit after the sixth digit, so a typing mistake does not use up an attempt.
 - **Note:** `auth-otp-verify` records an attempt only when an unexpired code exists. A late code is refused with nothing recorded, so `attempts = 0` does not prove that the vendor never submitted.
