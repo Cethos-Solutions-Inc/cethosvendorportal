@@ -34,6 +34,11 @@ export default defineConfig(({ mode }) => ({
   },
   build: {
     sourcemap: true,
+    // Tailwind writes its colours as oklch(), which browsers before Chrome 111
+    // ignore: buttons then have white text on no background. Lightning CSS adds
+    // a plain colour in front of each one for these browsers.
+    cssMinify: 'lightningcss',
+    cssTarget: ['chrome99', 'edge99', 'firefox97', 'safari15.4'],
   },
   plugins: [
     react(),

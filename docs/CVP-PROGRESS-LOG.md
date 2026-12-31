@@ -14,6 +14,11 @@ Format: newest sessions at the top.
 
 ---
 
+## Session — December 31, 2026 (Invisible buttons in old browsers, vendor v2026.12.16)
+
+- A vendor's screenshot showed the sign-in page without the "Verify code" button. Tailwind 4 writes colours as `oklch()`; browsers before Chrome 111 / Safari 15.4 / Firefox 113 drop them, so `text-white` buttons are white on white. Reproduced by removing these colours from the built CSS; it looks the same as the screenshot.
+- `vite.config.ts`: CSS is minified by Lightning CSS with older browser targets, which adds a hex fallback for every colour. Modern browsers show the same pixels as before.
+
 ## Session — December 31, 2026 (Enter key on code pages, vendor v2026.12.15)
 
 - A vendor in Kenya could not sign in: 5 email codes, no attempt recorded. On the code step only the "Verify code" button sent the code; Enter did nothing. `OtpInput` now has `onEnter` (login, activation); the NDA and onboarding code fields handle Enter too.
