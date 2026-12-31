@@ -693,6 +693,9 @@ function OtpRow({ icon, label, state, setter, onSend, onVerify }: OtpRowProps) {
                 maxLength={6}
                 value={state.code}
                 onChange={(e) => setter((s) => ({ ...s, code: digitsOnly(e.target.value), error: "" }))}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !state.sending && state.code.length === 6) onVerify();
+                }}
                 placeholder="6-digit code"
                 className="w-32 px-3 py-1.5 text-sm border border-gray-300 rounded font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-teal-500"
               />

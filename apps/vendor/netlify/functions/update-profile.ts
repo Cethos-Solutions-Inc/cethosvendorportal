@@ -109,8 +109,8 @@ export const handler = async (event: {
     }
     if (body.years_experience !== undefined) {
       const yrs = body.years_experience;
-      if (yrs !== null && (typeof yrs !== "number" || yrs < 0 || yrs > 80)) {
-        return err("years_experience must be a number between 0 and 80", 400);
+      if (yrs !== null && (!Number.isInteger(yrs) || yrs < 0 || yrs > 80)) {
+        return err("Enter whole years only, from 0 to 80", 400);
       }
       push("years_experience", yrs);
     }

@@ -23,6 +23,16 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2026.12.15",
+    date: "2026-12-31",
+    summary: "The Enter key works on the code pages.",
+    changes: [
+      "After you type the 6-digit code, you can press Enter or click the button. Before, Enter did nothing. This applies to sign-in, account activation and signing agreements.",
+      "When your phone fills in the whole sign-in code at once, all 6 boxes are now filled.",
+      "Years of experience: the page now tells you to enter whole years. Before, a value such as 1.5 gave an error without a reason.",
+    ],
+  },
+  {
     version: "2026.12.13",
     date: "2026-12-30",
     summary: "\"Add payment information\" opens the bank details form.",

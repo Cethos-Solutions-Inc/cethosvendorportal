@@ -551,7 +551,12 @@ export function LoginPage() {
           </p>
         )}
 
-        <OtpInput value={otpValue} onChange={setOtpValue} disabled={loading} />
+        <OtpInput
+          value={otpValue}
+          onChange={setOtpValue}
+          disabled={loading}
+          onEnter={handleVerifyOtp}
+        />
 
         {hasPassword && (
           <label className="flex items-start gap-2 text-sm text-gray-600 cursor-pointer">

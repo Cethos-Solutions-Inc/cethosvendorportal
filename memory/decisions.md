@@ -6,6 +6,11 @@ Architectural, product, and business decisions made in this project — with rat
 Append new entries at the top (newest first). For each:
 
 ```
+### 2026-12-31 — Enter submits the code (vendor v2026.12.15)
+- **Decision:** Enter does the same as the button on every code field. No automatic submit after the sixth digit, so a typing mistake does not use up an attempt.
+- **Note:** `auth-otp-verify` records an attempt only when an unexpired code exists. A late code is refused with nothing recorded, so `attempts = 0` does not prove that the vendor never submitted.
+- **Status:** active
+
 ### 2026-12-23 — Phone numbers our SMS can't reach are saved as "not verified" (vendor v2026.12.9)
 - **Context:** Twilio refuses our verification SMS to Bangladesh (error 21612), so those vendors could never save a phone. Raminder chose "Save it as not verified".
 - **Decision:** on 21612 / 21408 only, `vendor-verify-phone` saves the number and copies it to `vendors.sms_unreachable_phone`. The phone is "not verified" while the two columns are equal, so any later edit of `vendors.phone` drops the marker by itself. APIs return this as `phone_unverified`. Codes for such vendors go by email only (login falls back to email, NDA phone channel refused).
