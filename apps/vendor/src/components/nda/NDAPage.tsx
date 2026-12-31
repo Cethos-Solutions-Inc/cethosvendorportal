@@ -70,7 +70,7 @@ interface AgreementStatusEntry {
   reason: string | null;
 }
 
-interface OtpSendResp { success?: boolean; channel?: string; masked_contact?: string; error?: string }
+interface OtpSendResp { success?: boolean; channel?: string; masked_contact?: string; fell_back_from?: string; error?: string }
 interface OtpVerifyResp { success?: boolean; error?: string }
 interface SignResp { success?: boolean; signature_id?: string; error?: string; missing?: string[] }
 
@@ -80,6 +80,8 @@ type OtpState = {
   verified: boolean;
   code: string;
   maskedTo: string | null;
+  /** Explains why a code was emailed when a text was asked for. */
+  notice?: string;
   error: string;
 };
 
@@ -190,7 +192,19 @@ function AgreementPage({ agreementType }: { agreementType: "nda" | "gvsa" }) {
         setter((s) => ({ ...s, sending: false, error: resp.error || "Failed to send code" }));
         return;
       }
-      setter((s) => ({ ...s, sending: false, sent: true, maskedTo: resp.masked_contact ?? null, error: "" }));
+      if (channel === "phone" && resp.channel === "email") {
+        // The text couldn't be sent, so the code was emailed: verify it as an email code.
+        setPhoneOtp(blankOtp);
+        setEmailOtp({
+          ...blankOtp,
+          sent: true,
+          maskedTo: resp.masked_contact ?? null,
+          notice: "We couldn't text your number, so we emailed your code.",
+        });
+        setSelectedChannel("email");
+        return;
+      }
+      setter((s) => ({ ...s, sending: false, sent: true, maskedTo: resp.masked_contact ?? null, notice: undefined, error: "" }));
     } catch (e) {
       setter((s) => ({ ...s, sending: false, error: e instanceof Error ? e.message : String(e) }));
     }
@@ -715,6 +729,9 @@ function OtpRow({ icon, label, state, setter, onSend, onVerify }: OtpRowProps) {
         </div>
       )}
 
+      {state.notice && !state.verified && (
+        <p className="text-xs text-amber-800 mt-1.5">{state.notice}</p>
+      )}
       {state.sent && state.maskedTo && !state.verified && (
         <p className="text-xs text-gray-500 mt-1.5">Code sent to {state.maskedTo}. Expires in 10 minutes.</p>
       )}

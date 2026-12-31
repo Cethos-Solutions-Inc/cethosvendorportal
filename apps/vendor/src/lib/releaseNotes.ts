@@ -23,6 +23,14 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2026.12.14",
+    date: "2026-12-31",
+    summary: "If we can't text your signing code, we email it.",
+    changes: [
+      "When you sign an agreement and choose a text message, but the text can't be sent, the code now goes to your email address. The page tells you and takes you to the email code.",
+    ],
+  },
+  {
     version: "2026.12.13",
     date: "2026-12-30",
     summary: "\"Add payment information\" opens the bank details form.",

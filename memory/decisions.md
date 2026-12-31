@@ -6,6 +6,12 @@ Architectural, product, and business decisions made in this project — with rat
 Append new entries at the top (newest first). For each:
 
 ```
+### 2026-12-31 — Signing codes fall back to email when the text fails (vendor v2026.12.14)
+- **Context:** no vendor SMS has left since the September move to Vercel (`SUPABASE_JWT_SECRET` missing there, `sms_relay_not_configured`). Sign-in already fell back to email; `nda-otp-send` returned an error.
+- **Decision:** same code goes by email and the `vendor_otp` row becomes `nda_email`, so the signature's audit log shows the channel really used. Response: `channel: "email"`, `fell_back_from: "phone"`. An email code under 60 s old is reused, not re-sent.
+- **Status:** active
+- **Affects:** `nda-otp-send.ts`, `NDAPage.tsx`, `OnboardingPackagePage.tsx`. The missing secret must still be added in Vercel.
+
 ### 2026-12-23 — Phone numbers our SMS can't reach are saved as "not verified" (vendor v2026.12.9)
 - **Context:** Twilio refuses our verification SMS to Bangladesh (error 21612), so those vendors could never save a phone. Raminder chose "Save it as not verified".
 - **Decision:** on 21612 / 21408 only, `vendor-verify-phone` saves the number and copies it to `vendors.sms_unreachable_phone`. The phone is "not verified" while the two columns are equal, so any later edit of `vendors.phone` drops the marker by itself. APIs return this as `phone_unverified`. Codes for such vendors go by email only (login falls back to email, NDA phone channel refused).
