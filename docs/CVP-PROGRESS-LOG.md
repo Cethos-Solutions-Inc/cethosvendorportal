@@ -14,6 +14,11 @@ Format: newest sessions at the top.
 
 ---
 
+## Session — December 31, 2026 (signing code by email when the text fails, vendor v2026.12.14)
+
+- `nda-otp-send`: if the SMS can't be sent, the same code is emailed and the `vendor_otp` row becomes `nda_email`. NDA, GVSA and onboarding package pages switch to the email code and say why.
+- Cause of the failing texts is separate: `SUPABASE_JWT_SECRET` is missing in the Vercel project `cethos-vendor`.
+
 ## Session — December 30, 2026 (CV upload fails in the browser, recruitment v2026.12.5)
 
 - 29–30 Dec: 57 uploads under 12 file names reached the server only as a preflight; the browser never sent the file. Reproduced in Chromium by changing or deleting the chosen file before "Submit" (`ERR_UPLOAD_FILE_CHANGED`).

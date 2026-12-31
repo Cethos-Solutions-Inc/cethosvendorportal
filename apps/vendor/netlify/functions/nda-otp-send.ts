@@ -8,7 +8,12 @@
  *
  * POST /sb/nda-otp-send
  * Body: { session_token, channel: "email" | "phone" }
- * Returns: { success, channel, masked_contact }
+ * Returns: { success, channel, masked_contact, fell_back_from? }
+ *
+ * If a text can't be sent, the same code goes out by email and the row becomes
+ * 'nda_email', so the signing audit log records the channel really used. The
+ * response then says channel "email" with fell_back_from "phone"; the client
+ * must verify on the email channel.
  */
 
 import { query } from "./_lib/db.js";
@@ -87,14 +92,15 @@ export const handler = async (event: {
     const otpHash = hashOtp(code, salt);
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
 
-    await query(
+    const inserted = await query<{ id: string }>(
       `INSERT INTO vendor_otp
          (vendor_id, email, phone, channel, otp_hash, salt, attempts, expires_at)
-       VALUES ($1, $2, $3, $4, $5, $6, 0, $7)`,
+       VALUES ($1, $2, $3, $4, $5, $6, 0, $7)
+       RETURNING id`,
       [vendor.id, vendor.email, vendor.phone, ndaChannel, otpHash, salt, expiresAt],
     );
 
-    if (channel === "email") {
+    const emailCode = async (fellBack: boolean): Promise<NetlifyResponse> => {
       const html = `
 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
   <div style="padding: 24px;">
@@ -122,14 +128,42 @@ export const handler = async (event: {
         return err("Failed to send verification email", 500, { detail: result.reason });
       }
 
-      return json({ success: true, channel: "email", masked_contact: maskEmail(vendor.email) });
-    }
+      return json({
+        success: true,
+        channel: "email",
+        masked_contact: maskEmail(vendor.email),
+        ...(fellBack ? { fell_back_from: "phone" } : {}),
+      });
+    };
+
+    if (channel === "email") return await emailCode(false);
 
     // Phone
     const smsBody = `Your CETHOS NDA verification code is ${code}. It expires in 10 minutes.`;
     const sms = await sendTwilioSms({ to: vendor.phone as string, body: smsBody });
     if (!sms.sent) {
-      return err("Failed to send verification SMS", 500, { detail: sms.reason });
+      console.error(
+        `NDA OTP SMS send FAILED for vendor ${vendor.id} (${sms.reason}) — falling back to email`,
+      );
+      // An email code sent moments ago still works: point to it rather than
+      // send a second one (keeps the one-email-per-minute limit).
+      const recentEmail = await query<{ id: string }>(
+        `SELECT id FROM vendor_otp
+         WHERE vendor_id = $1 AND channel = 'nda_email' AND verified = false
+           AND created_at > now() - INTERVAL '60 seconds'
+         LIMIT 1`,
+        [vendor.id],
+      );
+      if (recentEmail.length > 0) {
+        return json({
+          success: true,
+          channel: "email",
+          masked_contact: maskEmail(vendor.email),
+          fell_back_from: "phone",
+        });
+      }
+      await query(`UPDATE vendor_otp SET channel = 'nda_email' WHERE id = $1`, [inserted[0].id]);
+      return await emailCode(true);
     }
 
     return json({ success: true, channel: "phone", masked_contact: maskPhone(vendor.phone as string) });
