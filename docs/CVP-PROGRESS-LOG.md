@@ -14,6 +14,12 @@ Format: newest sessions at the top.
 
 ---
 
+## Session — December 31, 2026 (Enter key on code pages, vendor v2026.12.15)
+
+- A vendor in Kenya could not sign in: 5 email codes, no attempt recorded. On the code step only the "Verify code" button sent the code; Enter did nothing. `OtpInput` now has `onEnter` (login, activation); the NDA and onboarding code fields handle Enter too.
+- `OtpInput` ignored a multi-digit value put into one box (keyboard suggestion on a phone). It is now spread over the boxes.
+- `update-profile`: decimal years of experience gave a 500 (integer column); now a clear message in the page and a 400.
+
 ## Session — December 30, 2026 (CV upload fails in the browser, recruitment v2026.12.5)
 
 - 29–30 Dec: 57 uploads under 12 file names reached the server only as a preflight; the browser never sent the file. Reproduced in Chromium by changing or deleting the chosen file before "Submit" (`ERR_UPLOAD_FILE_CHANGED`).

@@ -1127,7 +1127,7 @@ export function VendorProfile() {
     const trimmed = value.trim();
     if (trimmed === "") return "Enter your years of professional experience";
     const n = Number(trimmed);
-    if (!Number.isFinite(n) || n < 0 || n > 80) return "Years must be a number between 0 and 80";
+    if (!Number.isInteger(n) || n < 0 || n > 80) return "Enter whole years only, from 0 to 80";
     const result = await updateProfile(sessionToken!, { years_experience: n });
     if (result.error) return result.error;
     if (result.vendor) setVendor(result.vendor);

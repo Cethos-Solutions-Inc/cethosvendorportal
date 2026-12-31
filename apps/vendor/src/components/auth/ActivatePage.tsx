@@ -221,6 +221,7 @@ export function ActivatePage() {
               value={otpValue}
               onChange={setOtpValue}
               disabled={loading}
+              onEnter={handleVerify}
             />
 
             {error && (

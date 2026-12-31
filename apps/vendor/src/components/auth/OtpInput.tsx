@@ -1,34 +1,41 @@
 import { useRef, useEffect, type KeyboardEvent, type ClipboardEvent } from "react";
-import { digitsOnly, toAsciiDigits } from "../../utils/digits";
+import { digitsOnly } from "../../utils/digits";
 
 interface OtpInputProps {
   value: string[];
   onChange: (value: string[]) => void;
   disabled?: boolean;
+  /** Called when the vendor presses Enter, so Enter works like the button. */
+  onEnter?: () => void;
 }
 
-export function OtpInput({ value, onChange, disabled }: OtpInputProps) {
+export function OtpInput({ value, onChange, disabled, onEnter }: OtpInputProps) {
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => {
     inputRefs.current[0]?.focus();
   }, []);
 
+  // Phones and password managers can put the whole code into one box, so
+  // spread the digits over the boxes that follow.
   function handleChange(index: number, raw: string) {
-    const char = toAsciiDigits(raw);
-    if (!/^\d?$/.test(char)) return;
+    const digits = digitsOnly(raw).slice(0, 6 - index);
+    if (raw && !digits) return;
 
     const next = [...value];
-    next[index] = char;
+    if (!digits) next[index] = "";
+    for (let i = 0; i < digits.length; i++) next[index + i] = digits[i];
     onChange(next);
 
-    if (char && index < 5) {
-      inputRefs.current[index + 1]?.focus();
+    if (digits) {
+      inputRefs.current[Math.min(index + digits.length, 5)]?.focus();
     }
   }
 
   function handleKeyDown(index: number, e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Backspace") {
+    if (e.key === "Enter") {
+      onEnter?.();
+    } else if (e.key === "Backspace") {
       if (!value[index] && index > 0) {
         const next = [...value];
         next[index - 1] = "";
@@ -69,7 +76,7 @@ export function OtpInput({ value, onChange, disabled }: OtpInputProps) {
           inputMode="numeric"
           autoComplete={i === 0 ? "one-time-code" : "off"}
           pattern="[0-9]*"
-          maxLength={1}
+          maxLength={i === 0 ? 6 : 1}
           value={value[i] || ""}
           disabled={disabled}
           onChange={(e) => handleChange(i, e.target.value)}

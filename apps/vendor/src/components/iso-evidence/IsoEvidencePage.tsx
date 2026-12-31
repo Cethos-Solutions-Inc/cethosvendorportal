@@ -347,7 +347,7 @@ export function IsoEvidencePage() {
         payload = { native_languages: nativeLangsDraft };
       } else if (item.profile_column === "years_experience") {
         const n = Number(yearsExpDraft);
-        if (!Number.isFinite(n) || n < 0 || n > 80) throw new Error("Years must be 0–80");
+        if (!Number.isInteger(n) || n < 0 || n > 80) throw new Error("Enter whole years only, from 0 to 80");
         payload = { years_experience: n };
       } else if (item.profile_column === "specializations") {
         const arr = specsDraft.map((s) => s.trim()).filter(Boolean);
