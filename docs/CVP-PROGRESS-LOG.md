@@ -14,6 +14,15 @@ Format: newest sessions at the top.
 
 ---
 
+## Session — January 1, 2027 (NDA code needed two clicks, vendor v2026.12.17)
+
+- An applicant (APP-26-2848) waited for an NDA code that never came. No code was ever requested: "Email me a code" only opened a second button, "Send code". `NDAPage` and `OnboardingPackagePage` now send on the first click.
+- Switching between email and phone keeps a code that was already sent, so it can still be entered (a new request within 60 seconds is refused).
+
+## Session — January 1, 2027 (Languages missing on the profile, vendor v2026.12.17)
+
+- Elizabeth Gyebi (APP-27-3860) could not choose Twi. `data/languages.ts` lacked 13 languages that the application form accepts. Added, together with PR 389 (six African languages), which this replaces.
+
 ## Session — December 31, 2026 (Invisible buttons in old browsers, vendor v2026.12.16)
 
 - A vendor's screenshot showed the sign-in page without the "Verify code" button. Tailwind 4 writes colours as `oklch()`; browsers before Chrome 111 / Safari 15.4 / Firefox 113 drop them, so `text-white` buttons are white on white. Reproduced by removing these colours from the built CSS; it looks the same as the screenshot.
@@ -1693,3 +1702,6 @@ side (same session): `cvp-submit-application` validates + stores them in
 - VendorDashboard.tsx: an open "Add payment information" step links to /payment.
 - PaymentInfo.tsx, AirwallexEmbeddedBank.tsx: the older bank options are never offered (before, they showed until the Airwallex check had answered, and stayed if it failed); saved older bank fields are read-only; a message shows when the Airwallex form cannot load.
 - netlify/functions/get-profile.ts: the step is done with a saved payout account, PayPal or cheque, not with bank details from the older fields. update-payment-info.ts refuses a switch to the older bank methods.
+
+### 2026-12-30 — Six African languages in the vendor profile lists (vendor v2026.12.17)
+- data/languages.ts: Twi, Ga, Nankam, Dholuo, Kasem, Farefare, with the codes of the `languages` table.

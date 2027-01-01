@@ -196,6 +196,15 @@ function AgreementPage({ agreementType }: { agreementType: "nda" | "gvsa" }) {
     }
   };
 
+  // "Email me a code" / "Text me a code" must send at once: vendors waited for a
+  // code because a second "Send code" button was needed. A code already sent
+  // stays usable when the vendor switches channel and comes back.
+  const chooseChannel = (channel: "email" | "phone") => {
+    setSelectedChannel(channel);
+    const state = channel === "email" ? emailOtp : phoneOtp;
+    if (!state.sent && !state.sending) void sendOtp(channel);
+  };
+
   const verifyOtp = async (channel: "email" | "phone") => {
     if (!sessionToken) return;
     const state = channel === "email" ? emailOtp : phoneOtp;
@@ -509,7 +518,7 @@ function AgreementPage({ agreementType }: { agreementType: "nda" | "gvsa" }) {
           {hasPhone && !allVerified && selectedChannel === null && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
-                onClick={() => setSelectedChannel("email")}
+                onClick={() => chooseChannel("email")}
                 className="flex items-start gap-3 text-left rounded-lg border border-gray-200 hover:border-teal-300 hover:bg-teal-50/40 p-3 transition-colors"
               >
                 <div className="w-9 h-9 rounded-lg bg-gray-50 flex items-center justify-center shrink-0">
@@ -521,7 +530,7 @@ function AgreementPage({ agreementType }: { agreementType: "nda" | "gvsa" }) {
                 </div>
               </button>
               <button
-                onClick={() => setSelectedChannel("phone")}
+                onClick={() => chooseChannel("phone")}
                 className="flex items-start gap-3 text-left rounded-lg border border-gray-200 hover:border-teal-300 hover:bg-teal-50/40 p-3 transition-colors"
               >
                 <div className="w-9 h-9 rounded-lg bg-gray-50 flex items-center justify-center shrink-0">
@@ -547,7 +556,7 @@ function AgreementPage({ agreementType }: { agreementType: "nda" | "gvsa" }) {
               />
               {hasPhone && !emailOtp.verified && (
                 <button
-                  onClick={() => { setEmailOtp(blankOtp); setSelectedChannel(null); }}
+                  onClick={() => setSelectedChannel(null)}
                   className="text-xs text-gray-500 hover:text-gray-700 underline"
                 >
                   Use phone instead
@@ -568,7 +577,7 @@ function AgreementPage({ agreementType }: { agreementType: "nda" | "gvsa" }) {
               />
               {!phoneOtp.verified && (
                 <button
-                  onClick={() => { setPhoneOtp(blankOtp); setSelectedChannel(null); }}
+                  onClick={() => setSelectedChannel(null)}
                   className="text-xs text-gray-500 hover:text-gray-700 underline"
                 >
                   Use email instead
@@ -590,7 +599,7 @@ function AgreementPage({ agreementType }: { agreementType: "nda" | "gvsa" }) {
               <div className="p-2.5 bg-amber-50 border border-amber-200 rounded text-xs text-amber-900 flex items-start gap-2">
                 <AlertTriangle className="w-4 h-4 text-amber-700 mt-0.5 shrink-0" />
                 <span>
-                  Verify your identity above first — enter the code we email or text you.
+                  Verify your identity above first — get a code, then enter it there.
                   The name box and signature button unlock as soon as a code is verified.
                 </span>
               </div>
@@ -680,7 +689,7 @@ function OtpRow({ icon, label, state, setter, onSend, onVerify }: OtpRowProps) {
             <button
               onClick={onSend}
               disabled={state.sending}
-              className="px-3 py-1.5 text-xs font-medium text-teal-700 bg-white border border-teal-300 rounded hover:bg-teal-50 disabled:opacity-50"
+              className="px-3 py-1.5 text-xs font-medium text-white bg-teal-600 rounded hover:bg-teal-700 disabled:opacity-50"
             >
               {state.sending ? "Sending…" : "Send code"}
             </button>

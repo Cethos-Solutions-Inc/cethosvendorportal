@@ -6,6 +6,14 @@ Architectural, product, and business decisions made in this project — with rat
 Append new entries at the top (newest first). For each:
 
 ```
+### 2027-01-01 — Choosing email or phone sends the NDA code at once (vendor v2026.12.17)
+- **Decision:** the channel buttons on the NDA and onboarding pages send the code themselves. Vendors without a usable phone still click "Send code" once; the page never sends a code only because it was opened.
+- **Status:** active
+
+### 2027-01-01 — Languages from the application form were missing on vendor profiles (vendor 2026.12.17, admin 2026.12.100)
+- **Cause:** the form reads the `languages` table, the profiles use the two files below. Compared all codes: Cebuano, Cantonese, Ewe, Sorani and Badini Kurdish were missing in both files; Setswana and Spanish (Latin America) in the vendor file only.
+- **Left out on purpose:** codes that repeat an entry under another code (`prs` = FA-AF, `zh-Hans` = ZH-CN, `zh-Hant` = ZH-TW, `tsn` = TN, `eng`, `emy`, `spa`, `zho`) and regional variants whose main language is in the list.
+
 ### 2026-12-31 — CSS gets plain colour fallbacks for old browsers (vendor v2026.12.16)
 - **Decision:** `cssMinify: 'lightningcss'` with `cssTarget` from Chrome 99. Chrome 109 is the last version for Windows 7 and 8, so some vendors cannot update.
 - **Not changed:** the recruitment app. It also uses Tailwind 4, but its buttons use hex theme colours and stay visible; only grey text and borders turn black.
@@ -15,6 +23,10 @@ Append new entries at the top (newest first). For each:
 - **Decision:** Enter does the same as the button on every code field. No automatic submit after the sixth digit, so a typing mistake does not use up an attempt.
 - **Note:** `auth-otp-verify` records an attempt only when an unexpired code exists. A late code is refused with nothing recorded, so `attempts = 0` does not prove that the vendor never submitted.
 - **Status:** active
+### 2026-12-30 — A new language goes in three lists
+- **Added (Raminder):** Twi `tw`, Ga `gaa`, Nankam `gur-nank`, Dholuo `luo`. Kasem `xsm` and Farefare `gur-GH` were in the `languages` table only.
+- **Where:** the `languages` table (application form), `client/pages/admin/vendor-detail/data/languages.ts` in the admin repo, `apps/vendor/src/data/languages.ts` in the vendor repo. Same code, uppercase in the two files.
+- **Note:** the native-language rule (admin repo) keeps Nankam and Farefare apart although both codes start with `gur`.
 
 ### 2026-12-23 — Phone numbers our SMS can't reach are saved as "not verified" (vendor v2026.12.9)
 - **Context:** Twilio refuses our verification SMS to Bangladesh (error 21612), so those vendors could never save a phone. Raminder chose "Save it as not verified".
