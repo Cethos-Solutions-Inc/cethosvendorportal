@@ -23,6 +23,16 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2026.12.17",
+    date: "2027-01-01",
+    summary: "More languages can be chosen on your profile.",
+    changes: [
+      "Added to the lists for language pairs and native language: Twi (Akan), Ga (Ghana), Ewe (Ghana), Nankam (Nankani), Farefare, Kasem, Dholuo (Luo), Setswana and Cebuano.",
+      "Also added: Kurdish (Sorani), Kurdish (Badini), Chinese (Cantonese) and Spanish (Latin America).",
+      "These languages were on the application form but not on the profile.",
+    ],
+  },
+  {
     version: "2026.12.16",
     date: "2026-12-31",
     summary: "Buttons are visible again in older browsers.",
