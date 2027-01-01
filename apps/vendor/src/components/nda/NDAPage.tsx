@@ -268,7 +268,7 @@ function AgreementPage({ agreementType }: { agreementType: "nda" | "gvsa" }) {
           <div>
             <h2 className="text-base font-semibold text-gray-900">{status.template.title}</h2>
             <p className="text-xs text-gray-500 mt-0.5">
-              Version {status.template.version_label}
+              Version {status.template.version_label.replace(/^v/i, "")}
               {" · "}Effective {new Date(status.template.effective_from).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}
               {status.template.jurisdiction !== "global" && (<> · {status.template.jurisdiction}</>)}
             </p>
