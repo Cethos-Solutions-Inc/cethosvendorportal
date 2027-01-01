@@ -220,13 +220,13 @@ function AgreementPage({ agreementType }: { agreementType: "nda" | "gvsa" }) {
       </div>
 
       {showSignedState && (
-        <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-start gap-3">
+        <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex flex-wrap items-start gap-3">
           <ShieldCheck className="w-5 h-5 text-green-700 mt-0.5 flex-shrink-0" />
-          <div className="flex-1">
+          <div className="flex-1 min-w-[12rem]">
             <div className="text-sm font-semibold text-green-900">
-              Signed — version {status.template.version_label}
+              Signed, version {status.template.version_label.replace(/^v/i, "")}
             </div>
-            <div className="text-xs text-green-800 flex items-center gap-3 mt-1">
+            <div className="text-xs text-green-800 flex flex-wrap items-center gap-x-3 mt-1">
               <span className="inline-flex items-center gap-1">
                 <Calendar className="w-3 h-3" />
                 {new Date(sig!.signed_at).toLocaleDateString(undefined, {
