@@ -6,6 +6,10 @@ Architectural, product, and business decisions made in this project — with rat
 Append new entries at the top (newest first). For each:
 
 ```
+### 2027-01-01 — Choosing email or phone sends the NDA code at once (vendor v2026.12.17)
+- **Decision:** the channel buttons on the NDA and onboarding pages send the code themselves. Vendors without a usable phone still click "Send code" once; the page never sends a code only because it was opened.
+- **Status:** active
+
 ### 2027-01-01 — Languages from the application form were missing on vendor profiles (vendor 2026.12.17, admin 2026.12.100)
 - **Cause:** the form reads the `languages` table, the profiles use the two files below. Compared all codes: Cebuano, Cantonese, Ewe, Sorani and Badini Kurdish were missing in both files; Setswana and Spanish (Latin America) in the vendor file only.
 - **Left out on purpose:** codes that repeat an entry under another code (`prs` = FA-AF, `zh-Hans` = ZH-CN, `zh-Hant` = ZH-TW, `tsn` = TN, `eng`, `emy`, `spa`, `zho`) and regional variants whose main language is in the list.

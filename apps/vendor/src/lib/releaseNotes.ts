@@ -25,8 +25,9 @@ export const RELEASE_NOTES: ReleaseNote[] = [
   {
     version: "2026.12.17",
     date: "2027-01-01",
-    summary: "More languages can be chosen on your profile.",
+    summary: "NDA codes are sent with one click, and more languages can be chosen on your profile.",
     changes: [
+      "NDA and onboarding agreements: \"Email me a code\" and \"Text me a code\" now send the code at once. Before, a second button, \"Send code\", had to be clicked.",
       "Added to the lists for language pairs and native language: Twi (Akan), Ga (Ghana), Ewe (Ghana), Nankam (Nankani), Farefare, Kasem, Dholuo (Luo), Setswana and Cebuano.",
       "Also added: Kurdish (Sorani), Kurdish (Badini), Chinese (Cantonese) and Spanish (Latin America).",
       "These languages were on the application form but not on the profile.",

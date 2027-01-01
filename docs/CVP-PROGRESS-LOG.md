@@ -14,6 +14,11 @@ Format: newest sessions at the top.
 
 ---
 
+## Session — January 1, 2027 (NDA code needed two clicks, vendor v2026.12.17)
+
+- An applicant (APP-26-2848) waited for an NDA code that never came. No code was ever requested: "Email me a code" only opened a second button, "Send code". `NDAPage` and `OnboardingPackagePage` now send on the first click.
+- Switching between email and phone keeps a code that was already sent, so it can still be entered (a new request within 60 seconds is refused).
+
 ## Session — January 1, 2027 (Languages missing on the profile, vendor v2026.12.17)
 
 - Elizabeth Gyebi (APP-27-3860) could not choose Twi. `data/languages.ts` lacked 13 languages that the application form accepts. Added, together with PR 389 (six African languages), which this replaces.
