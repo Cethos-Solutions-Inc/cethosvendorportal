@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Loader2, ShieldCheck, AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { Layout } from '../components/Layout'
+import { SignerDetailsFields, type SignerDetails } from '../components/SignerDetailsFields'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string
@@ -27,6 +28,8 @@ export function ClinicianNdaSign() {
   const [alreadySigned, setAlreadySigned] = useState(false)
   const [fullName, setFullName] = useState('')
   const [agreed, setAgreed] = useState(false)
+  const [details, setDetails] = useState<SignerDetails>({})
+  const [consentText, setConsentText] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [signError, setSignError] = useState<string | null>(null)
   const [signed, setSigned] = useState(false)
@@ -54,6 +57,8 @@ export function ClinicianNdaSign() {
           setVendorName(data.vendorName ?? null)
           setAlreadySigned(!!data.alreadySigned)
           if (data.vendorName) setFullName(data.vendorName)
+          setDetails(data.details ?? {})
+          setConsentText(data.consentText ?? '')
         } else {
           setLoadError(data.error ?? 'This signing link could not be loaded.')
         }
@@ -67,13 +72,13 @@ export function ClinicianNdaSign() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
-  const canSign = agreed && fullName.trim().length >= 2 && !submitting
+  const canSign = agreed && !!consentText && fullName.trim().length >= 2 && !submitting
 
   const handleSign = async () => {
     setSubmitting(true)
     setSignError(null)
     try {
-      const data = await api({ token, action: 'sign', fullName: fullName.trim() })
+      const data = await api({ token, action: 'sign', fullName: fullName.trim(), templateId: nda?.id, details })
       if (data.success) setSigned(true)
       else { setSignError(data.error ?? 'Could not record your signature. Please try again.'); setSubmitting(false) }
     } catch {
@@ -110,9 +115,9 @@ export function ClinicianNdaSign() {
       <Layout>
         <div className="max-w-2xl mx-auto px-4 py-16 text-center">
           <CheckCircle2 className="w-12 h-12 text-green-600 mx-auto mb-3" />
-          <h1 className="text-xl font-bold text-slate-900 mb-2">Thank you — your agreement is signed</h1>
+          <h1 className="text-xl font-bold text-slate-900 mb-2">Your agreement is signed</h1>
           <p className="text-sm text-slate-600">
-            Your Confidentiality &amp; Non-Disclosure Agreement is on file. You can close this page.
+            We email you the signed PDF. You can close this page.
           </p>
         </div>
       </Layout>
@@ -141,7 +146,11 @@ export function ClinicianNdaSign() {
           />
         </div>
 
-        <div className="mt-5 space-y-3">
+        <div className="mt-6">
+          <SignerDetailsFields value={details} onChange={setDetails} />
+        </div>
+
+        <div className="mt-6 space-y-3">
           <label className="block text-sm font-medium text-slate-700">
             Full legal name
             <input
@@ -161,8 +170,7 @@ export function ClinicianNdaSign() {
               className="mt-0.5 h-4 w-4 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500"
             />
             <span className="text-sm text-slate-700">
-              I have read and agree to the {nda?.title ?? 'Confidentiality Agreement'}
-              {nda?.version_label ? ` (${nda.version_label})` : ''}, and I am signing electronically.
+              {consentText}
             </span>
           </label>
 

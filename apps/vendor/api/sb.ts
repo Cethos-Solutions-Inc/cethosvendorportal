@@ -45,6 +45,7 @@ import { handler as getNdaStatus } from "../netlify/functions/get-nda-status.js"
 import { handler as ndaOtpSend } from "../netlify/functions/nda-otp-send.js";
 import { handler as ndaOtpVerify } from "../netlify/functions/nda-otp-verify.js";
 import { handler as signNda } from "../netlify/functions/sign-nda.js";
+import { handler as signedCopy } from "../netlify/functions/signed-copy.js";
 import { handler as getAgreementStatus } from "../netlify/functions/get-agreement-status.js";
 import { handler as requestContractorUpgrade } from "../netlify/functions/request-contractor-upgrade.js";
 import { handler as listDocRequests } from "../netlify/functions/list-doc-requests.js";
@@ -104,6 +105,7 @@ const routes: Record<string, SbHandler> = {
   "nda-otp-send": ndaOtpSend,
   "nda-otp-verify": ndaOtpVerify,
   "sign-nda": signNda,
+  "signed-copy": signedCopy,
   "get-agreement-status": getAgreementStatus,
   "request-contractor-upgrade": requestContractorUpgrade,
   "list-doc-requests": listDocRequests,

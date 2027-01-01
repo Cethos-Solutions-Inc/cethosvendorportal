@@ -16,6 +16,7 @@
 
 import { query } from "./_lib/db.js";
 import { json, parseBody, err, type NetlifyResponse } from "./_lib/response.js";
+import { ONBOARDING_CONSENT, recordSignature } from "./_lib/agreement-signing.js";
 import { renderOnboardingPackage, type OnboardingFields } from "./_lib/onboarding-template.js";
 
 // Far-future waiver that suppresses the separate global NDA/GVSA gate — the
@@ -83,33 +84,19 @@ export const handler = async (event: {
     };
     const snapshot = renderOnboardingPackage(fields);
 
-    const xff = event.headers?.["x-forwarded-for"] ?? event.headers?.["X-Forwarded-For"] ?? "";
-    const signerIp = String(xff).split(",")[0]?.trim() || null;
-    const signerUa = (event.headers?.["user-agent"] ?? event.headers?.["User-Agent"] ?? null) as string | null;
+    const saved = await recordSignature({
+      agreement_type: "onboarding",
+      onboarding_package_id: pkg.id,
+      vendor_id: pkg.vendor_id,
+      signed_full_name: signedFullName,
+      signed_email: pkg.contractor_email,
+      signed_html_snapshot: snapshot,
+      consent_text: ONBOARDING_CONSENT,
+      signer_details: {},
+      verification_log: { method: "personal_link", via: "sign_token", link_sent_to: pkg.contractor_email },
+    }, event.headers, "Replaced by new onboarding signature", true);
 
-    const verificationLog = {
-      method: "email_link_clickwrap",
-      delivered_to: pkg.contractor_email,
-      via: "sign_token",
-    };
-
-    const inserted = await query<{ id: string; signed_at: string }>(
-      `INSERT INTO vendor_nda_signatures
-         (vendor_id, agreement_type, onboarding_package_id, signed_full_name, signed_email,
-          signed_at, signer_ip, signer_user_agent, signed_html_snapshot, is_current, verification_log)
-       VALUES ($1, 'onboarding', $2, $3, $4, now(), $5, $6, $7, true, $8::jsonb)
-       RETURNING id, signed_at`,
-      [
-        pkg.vendor_id,
-        pkg.id,
-        signedFullName,
-        pkg.contractor_email,
-        signerIp,
-        signerUa,
-        snapshot,
-        JSON.stringify(verificationLog),
-      ],
-    );
+    if (saved.already_signed) return json({ success: true, already_signed: true, signature_id: saved.id, signed_at: saved.signed_at });
 
     // Stamp profile + suppress the separate global NDA/GVSA gate. Best-effort.
     await query(
@@ -117,10 +104,10 @@ export const handler = async (event: {
           SET onboarding_signed_at = $1,
               nda_waived_until = GREATEST(COALESCE(nda_waived_until, $2::timestamptz), $2::timestamptz)
         WHERE id = $3`,
-      [inserted[0].signed_at, GATE_WAIVER_UNTIL, pkg.vendor_id],
+      [saved.signed_at, GATE_WAIVER_UNTIL, pkg.vendor_id],
     ).catch(() => {});
 
-    return json({ success: true, signature_id: inserted[0].id, signed_at: inserted[0].signed_at });
+    return json({ success: true, signature_id: saved.id, signed_at: saved.signed_at });
   } catch (e) {
     console.error("sign-onboarding-by-token error:", e);
     return err("Internal server error", 500, { detail: e instanceof Error ? e.message : String(e) });

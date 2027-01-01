@@ -14,6 +14,16 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '2027.1.0',
+    date: '2027-01-01',
+    summary: 'The confidentiality agreement shows your details, and the signed PDF is emailed to you.',
+    changes: [
+      'Before an assessment and on the clinician signing page, the details from the application are shown and can be corrected before signing.',
+      'The signed PDF is emailed to the signer.',
+      'The clinician form cannot be sent before the agreement is shown.',
+    ],
+  },
+  {
     version: '2026.12.5',
     date: '2026-12-30',
     summary: 'Uploading a CV fails less often.',
