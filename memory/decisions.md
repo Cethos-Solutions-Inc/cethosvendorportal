@@ -6,6 +6,9 @@ Architectural, product, and business decisions made in this project — with rat
 Append new entries at the top (newest first). For each:
 
 ```
+### 2027-01-01 — Clinician signing page scrolls to the confirmation (recruitment 2027.1.1)
+- After signing, the page stayed at the bottom and the confirmation was out of view. The release 2027.1.0 is live since 2 Jan 2027 02:30 UTC.
+
 ### 2027-01-01 — Agreements: no code, signed PDF, locked record (admin 2027.1.0, vendor 2027.1.0, recruitment 2027.1.0)
 - **Decision (Raminder):** "remove the code completely. If we are sending it to the email, it's a proof that the recipient signed", and prefill the PDF from the profile or application. The signer can correct the details; the profile is not changed.
 - **How the signer is known:** portal = the sign-in (code sent to the vendor's email) and the signed PDF goes to that address; `verification_log` says how that session signed in. Everyone else = a personal link sent to their email. "View as vendor" sessions cannot sign.

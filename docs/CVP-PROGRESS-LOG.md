@@ -14,6 +14,10 @@ Format: newest sessions at the top.
 
 ---
 
+## Session — January 1, 2027 (confirmation out of view after signing, recruitment v2027.1.1)
+
+- `ClinicianNdaSign.tsx`: the page scrolls to the confirmation after signing.
+
 ## Session — January 1, 2027 (signing without a code, vendor and recruitment v2027.1.0)
 
 - `NDAPage`, `OnboardingPackagePage`: the code step is gone. New `AgreementSignForm` with prefilled details; the signed PDF comes from `/sb/signed-copy` instead of being built in the browser.
