@@ -14,6 +14,10 @@ Format: newest sessions at the top.
 
 ---
 
+## Session — January 2, 2027 (welcome page text, vendor v2027.1.2)
+
+- `OnboardingPage.tsx`: the NDA and service agreement steps no longer mention a verification code.
+
 ## Session — January 1, 2027 (confirmation out of view after signing, recruitment v2027.1.1)
 
 - `ClinicianNdaSign.tsx`: the page scrolls to the confirmation after signing.

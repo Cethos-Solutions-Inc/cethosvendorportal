@@ -11,6 +11,7 @@ Append new entries at the top (newest first). For each:
 - **How:** `action: "start"` makes a one-person link (`nda_signing_links.origin`): token hash only, 24 hours, no email, no reminder. NDA before GVSA, and no signing in "View as vendor", are checked at start.
 - **The earlier form stays** on each page: the signing page needs supabase.co, which some countries block.
 - **Order:** the admin repo's migration `20270102180000` and its edge functions go live first.
+- **Live since 2 Jan 2027 04:50 UTC.** Signed live from the portal with a test vendor: NDA v3.0 (drawn) and GVSA v1.0 (typed). The application page and the clinician link are not tried live. 2027.1.2 removes the last mention of a code on the welcome page.
 
 ### 2027-01-01 — Clinician signing page scrolls to the confirmation (recruitment 2027.1.1)
 - After signing, the page stayed at the bottom and the confirmation was out of view. The release 2027.1.0 is live since 2 Jan 2027 02:30 UTC.
