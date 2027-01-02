@@ -6,6 +6,13 @@ Architectural, product, and business decisions made in this project — with rat
 Append new entries at the top (newest first). For each:
 
 ```
+### 2027-01-01 — Agreements: no code, signed PDF, locked record (admin 2027.1.0, vendor 2027.1.0, recruitment 2027.1.0)
+- **Decision (Raminder):** "remove the code completely. If we are sending it to the email, it's a proof that the recipient signed", and prefill the PDF from the profile or application. The signer can correct the details; the profile is not changed.
+- **How the signer is known:** portal = the sign-in (code sent to the vendor's email) and the signed PDF goes to that address; `verification_log` says how that session signed in. Everyone else = a personal link sent to their email. "View as vendor" sessions cannot sign.
+- **Saving:** only through `record_agreement_signature()` (see `_lib/agreement-signing.ts`). The admin repo's migration `20270101230000` must be live first.
+- **Kept for open pages:** routes `nda-otp-send` and `nda-otp-verify`. Remove them later.
+- **Status:** active
+
 ### 2027-01-01 — Choosing email or phone sends the NDA code at once (vendor v2026.12.17)
 - **Decision:** the channel buttons on the NDA and onboarding pages send the code themselves. Vendors without a usable phone still click "Send code" once; the page never sends a code only because it was opened.
 - **Status:** active

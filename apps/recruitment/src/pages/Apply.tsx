@@ -14,6 +14,7 @@ import { CvSection, ConsentSection } from '../components/FormHelpers'
 import { DraftNotice } from '../components/DraftNotice'
 import { useLanguages } from '../hooks/useLanguages'
 import { useFormDraft } from '../hooks/useFormDraft'
+import { agreementConsent } from '../lib/agreementConsent'
 import { clearAllDrafts, latestDraftRole } from '../lib/applicationDraft'
 import { SearchableSelect } from '../components/SearchableSelect'
 import {
@@ -566,13 +567,17 @@ export function Apply({ defaultRole }: { defaultRole?: RoleType } = {}) {
   // Clinician submit uploads the CV + any supporting documents, then posts the
   // form with cvStoragePath + documentPaths[].
   const onClinicianSubmit = async (data: ClinicianReviewerFormData) => {
+    if (!clinicianNda) {
+      setSubmitError('The agreement did not load. Please check your connection and reload this page.')
+      return
+    }
     setSubmitting(true)
     setSubmitError(null)
     try {
       const cvPath = await uploadCvIfPresent()
       if (!cvPath) { setSubmitting(false); return }
       const documentPaths = await uploadDocs()
-      const payload = { ...data, cvStoragePath: cvPath, documentPaths }
+      const payload = { ...data, cvStoragePath: cvPath, documentPaths, ndaTemplateId: clinicianNda.id }
       const response = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/cvp-submit-application`,
         {
@@ -2275,8 +2280,7 @@ export function Apply({ defaultRole }: { defaultRole?: RoleType } = {}) {
               <label className="flex items-start gap-2 cursor-pointer">
                 <input type="checkbox" {...clinicianForm.register('ndaAccepted')} className="mt-0.5 text-cethos-teal focus:ring-cethos-teal" />
                 <span className="text-sm text-gray-700">
-                  I have read and agree to the {clinicianNda?.title ?? 'Confidentiality & Non-Disclosure Agreement'}
-                  {clinicianNda?.version_label ? ` (${clinicianNda.version_label})` : ''}, and I am signing electronically. <span className="text-red-500">*</span>
+                  {clinicianNda ? agreementConsent(clinicianNda.title, clinicianNda.version_label) : 'Loading the agreement…'} <span className="text-red-500">*</span>
                 </span>
               </label>
               {clinicianForm.formState.errors.ndaAccepted?.message && (

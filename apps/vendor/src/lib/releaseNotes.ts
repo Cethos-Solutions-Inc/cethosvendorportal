@@ -23,6 +23,17 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2027.1.0",
+    date: "2027-01-01",
+    summary: "Agreements are signed without a code.",
+    changes: [
+      "NDA, service agreement and onboarding package: no email or text code is asked when signing. The sign-in to the portal identifies the vendor.",
+      "The page shows the details from the profile or application. The vendor can correct them for the agreement. The profile does not change.",
+      "The signed PDF is emailed to the vendor and can be downloaded from the page. It has an audit page.",
+      "Staff who view the portal as a vendor cannot sign for that vendor.",
+    ],
+  },
+  {
     version: "2026.12.17",
     date: "2027-01-01",
     summary: "NDA codes are sent with one click, and more languages can be chosen on your profile.",

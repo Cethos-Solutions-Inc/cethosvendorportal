@@ -128,8 +128,7 @@ ${pkg.body_html}
 <div class="audit"><h3 style="margin-top:0">Signing audit</h3>
 <p><b>Signed by:</b> ${escapeHtml(signedName)}<br><b>Signed at:</b> ${escapeHtml(at)}<br>
 <b>Contractor reference:</b> ${escapeHtml(pkg.reference_code ?? "—")}</p>
-<p style="color:#475569">Electronically signed via a unique link delivered to the contractor's email. A
-countersigned copy is retained by Cethos Solutions Inc.</p></div></body></html>`;
+<p style="color:#475569">Electronically signed via a unique link delivered to the contractor's email.</p></div></body></html>`;
     const blob = new Blob([doc], { type: "text/html" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -251,7 +250,7 @@ countersigned copy is retained by Cethos Solutions Inc.</p></div></body></html>`
             {signed && (
               <div className="p-4 bg-green-50 border border-green-200 rounded-lg text-sm text-green-900 flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
-                <span>Your onboarding package is on file with Cethos. You can download a copy above. Our team will be in touch about your assignments.</span>
+                <span>We email you the signed PDF in a few minutes. You can also download a copy above.</span>
               </div>
             )}
           </>

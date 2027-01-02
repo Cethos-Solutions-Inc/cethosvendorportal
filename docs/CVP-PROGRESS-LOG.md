@@ -14,6 +14,15 @@ Format: newest sessions at the top.
 
 ---
 
+## Session — January 1, 2027 (signing without a code, vendor and recruitment v2027.1.0)
+
+- `NDAPage`, `OnboardingPackagePage`: the code step is gone. New `AgreementSignForm` with prefilled details; the signed PDF comes from `/sb/signed-copy` instead of being built in the browser.
+- `sign-nda`, `sign-onboarding-package`, `sign-onboarding-by-token` save through the database function `record_agreement_signature()` (admin repo). `get-agreement-status` returns the consent text and the details we hold.
+- Recruitment: `NdaGate`, `ClinicianNdaSign` and the clinician form show the same consent text; the first two show the details.
+- Needs the admin repo's migration and edge functions first.
+
+---
+
 ## Session — January 1, 2027 (NDA code needed two clicks, vendor v2026.12.17)
 
 - An applicant (APP-26-2848) waited for an NDA code that never came. No code was ever requested: "Email me a code" only opened a second button, "Send code". `NDAPage` and `OnboardingPackagePage` now send on the first click.

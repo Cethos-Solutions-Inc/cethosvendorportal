@@ -16,11 +16,12 @@
  *
  * POST /sb/get-agreement-status
  * Body: { session_token }
- * Returns: { agreements: AgreementStatus[], waived_until }
+ * Returns: { agreements: AgreementStatus[], waived_until, signer_details }
  */
 
 import { query } from "./_lib/db.js";
 import { requireSession } from "./_lib/session.js";
+import { consentText, prefillDetails } from "./_lib/agreement-signing.js";
 import { json, parseBody, err, type NetlifyResponse } from "./_lib/response.js";
 
 const GRACE_DAYS = 14;
@@ -148,10 +149,15 @@ export const handler = async (event: {
         reason,
         enforcement,
         grace_ends_at: new Date(graceEndsMs).toISOString(),
+        consent_text: consentText(template.title, template.version_label),
       };
     });
 
-    return json({ agreements, waived_until: waivedUntilIso });
+    // What we already know about the signer, for the form.
+    const signerDetails = agreements.some((a) => a.needs_signature)
+      ? await prefillDetails(vendor_id).catch((e) => { console.error("prefill failed:", e); return {}; })
+      : {};
+    return json({ agreements, waived_until: waivedUntilIso, signer_details: signerDetails });
   } catch (e) {
     console.error("get-agreement-status error:", e);
     return err("Internal server error", 500, { detail: e instanceof Error ? e.message : String(e) });

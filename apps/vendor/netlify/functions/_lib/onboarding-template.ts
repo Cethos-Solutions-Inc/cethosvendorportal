@@ -298,8 +298,7 @@ export function renderOnboardingPackage(f: OnboardingFields): string {
     'the Independent Contractor Services Agreement. I understand that my electronic signature — my typed legal ' +
     'name, this acknowledgement, and my verified identity — has the same legal effect as a handwritten ' +
     'signature.</p>');
-  P.push('<p><em>Company signatory: Raminder Shah, Director &amp; CEO, Cethos Solutions Inc. A countersigned copy is ' +
-    'retained on the Company’s records.</em></p>');
+  P.push('<p><em>Company signatory: Raminder Shah, Director &amp; CEO, Cethos Solutions Inc.</em></p>');
 
   return P.join("\n");
 }

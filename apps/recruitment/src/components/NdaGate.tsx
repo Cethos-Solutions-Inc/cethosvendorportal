@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Layout } from './Layout'
+import { SignerDetailsFields, type SignerDetails } from './SignerDetailsFields'
 import { Loader2, ShieldCheck, AlertTriangle } from 'lucide-react'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
@@ -32,25 +33,46 @@ interface NdaGateProps {
 export function NdaGate({ token, kind, applicantName, applicantEmail, nda, onSigned }: NdaGateProps) {
   const [fullName, setFullName] = useState(applicantName ?? '')
   const [agreed, setAgreed] = useState(false)
+  const [details, setDetails] = useState<SignerDetails>({})
+  // Comes with the details when the page opens. Without it the page can't be signed.
+  const [consentText, setConsentText] = useState('')
+  const [templateId, setTemplateId] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const canSign = agreed && fullName.trim().length >= 2 && !submitting
+  const post = (body: Record<string, unknown>) =>
+    fetch(`${SUPABASE_URL}/functions/v1/cvp-applicant-sign-nda`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      },
+      body: JSON.stringify({ token, kind, ...body }),
+    }).then((r) => r.json())
+
+  useEffect(() => {
+    let cancelled = false
+    post({ action: 'open' })
+      .then((result) => {
+        if (cancelled) return
+        if (!result.success) { setError(result.error ?? 'The agreement could not be loaded. Please reload this page.'); return }
+        setDetails(result.data.details ?? {})
+        setConsentText(result.data.consentText ?? '')
+        setTemplateId(result.data.templateId ?? '')
+      })
+      .catch(() => { if (!cancelled) setError('Could not connect to the server. Please reload this page.') })
+    return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, kind])
+
+  const canSign = agreed && !!consentText && fullName.trim().length >= 2 && !submitting
 
   const handleSign = async () => {
     setSubmitting(true)
     setError(null)
     try {
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/cvp-applicant-sign-nda`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        },
-        body: JSON.stringify({ token, kind, fullName: fullName.trim() }),
-      })
-      const result = await res.json()
+      const result = await post({ fullName: fullName.trim(), templateId, details })
       if (result.success) {
         onSigned()
       } else {
@@ -91,7 +113,11 @@ export function NdaGate({ token, kind, applicantName, applicantEmail, nda, onSig
           />
         </div>
 
-        <div className="mt-5 space-y-3">
+        <div className="mt-6">
+          <SignerDetailsFields value={details} onChange={setDetails} />
+        </div>
+
+        <div className="mt-6 space-y-3">
           <label className="block text-sm font-medium text-slate-700">
             Full legal name
             <input
@@ -103,7 +129,7 @@ export function NdaGate({ token, kind, applicantName, applicantEmail, nda, onSig
             />
           </label>
           {applicantEmail && (
-            <p className="text-xs text-slate-500">Signing as <span className="font-medium text-slate-700">{applicantEmail}</span></p>
+            <p className="text-xs text-slate-500">We email the signed PDF to <span className="font-medium text-slate-700">{applicantEmail}</span>.</p>
           )}
 
           <label className="flex items-start gap-2.5 cursor-pointer">
@@ -114,8 +140,7 @@ export function NdaGate({ token, kind, applicantName, applicantEmail, nda, onSig
               className="mt-0.5 h-4 w-4 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500"
             />
             <span className="text-sm text-slate-700">
-              I have read and agree to the {nda?.title ?? 'Confidentiality Agreement'}
-              {nda?.version_label ? ` (${nda.version_label})` : ''}, and I am signing electronically.
+              {consentText || 'Loading…'}
             </span>
           </label>
 
