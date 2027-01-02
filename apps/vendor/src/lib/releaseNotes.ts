@@ -23,6 +23,15 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2027.1.1",
+    date: "2027-01-02",
+    summary: "Agreements are signed on the document itself.",
+    changes: [
+      "NDA and service agreement: \"Read and sign\" opens the PDF. The vendor checks the details, places a signature and initials, and finishes. Then the page leads back to the portal.",
+      "The form on the page stays available for when the signing page does not open.",
+    ],
+  },
+  {
     version: "2027.1.0",
     date: "2027-01-01",
     summary: "Agreements are signed without a code.",

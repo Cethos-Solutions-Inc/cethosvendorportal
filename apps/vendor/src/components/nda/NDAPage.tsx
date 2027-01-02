@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { Loader2, ShieldCheck, AlertTriangle, Calendar, FileText, Download, ChevronRight } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { Loader2, ShieldCheck, AlertTriangle, Calendar, FileText, Download, ChevronRight, PenLine } from "lucide-react";
 import { useVendorAuth } from "../../context/VendorAuthContext";
 import { AgreementSignForm, type SignerDetails } from "./AgreementSignForm";
 import { downloadSignedCopy } from "./signedCopy";
@@ -55,7 +55,7 @@ interface AgreementStatusEntry {
   consent_text?: string;
 }
 
-interface SignResp { success?: boolean; signature_id?: string; error?: string }
+interface SignResp { success?: boolean; signature_id?: string; sign_url?: string; error?: string }
 
 const DOC_META = {
   nda: {
@@ -89,7 +89,12 @@ function AgreementPage({ agreementType }: { agreementType: "nda" | "gvsa" }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [details, setDetails] = useState<SignerDetails>({});
-  const [justSigned, setJustSigned] = useState(false);
+  // The signing page comes back here with ?signed=1.
+  const [params] = useSearchParams();
+  const [signedHere, setSignedHere] = useState(false);
+  const [opening, setOpening] = useState(false);
+  // The form on this page, for when the signing page can't be opened.
+  const [formHere, setFormHere] = useState(false);
   const [downloading, setDownloading] = useState(false);
 
   const load = async () => {
@@ -133,7 +138,7 @@ function AgreementPage({ agreementType }: { agreementType: "nda" | "gvsa" }) {
   }, [sessionToken, agreementType]);
 
   // The signed copy shows when the document was first opened.
-  const openedTemplateId = status?.needs_signature ? status.template.id : null;
+  const openedTemplateId = formHere && status?.needs_signature ? status.template.id : null;
   useEffect(() => {
     if (!sessionToken || !openedTemplateId) return;
     void postSb("sign-nda", {
@@ -153,13 +158,38 @@ function AgreementPage({ agreementType }: { agreementType: "nda" | "gvsa" }) {
         agreed: true,
       });
       if (!data.success) return data.error || "Your signature was not saved. Please try again.";
-      setJustSigned(true);
+      setSignedHere(true);
       await load();
       return null;
     } catch {
       return "No connection to the server. Please try again.";
     }
   };
+
+  // The confirmation is at the top; the sign button of the form is at the bottom.
+  useEffect(() => { if (signedHere) window.scrollTo(0, 0); }, [signedHere]);
+
+  const openSigningPage = async () => {
+    if (!sessionToken) return;
+    setOpening(true);
+    setError("");
+    try {
+      const data = await postSb<SignResp>("sign-nda", { session_token: sessionToken, agreement_type: agreementType, action: "start" });
+      if (data.success && data.sign_url) { window.location.assign(data.sign_url); return; }
+      setError(data.error || "The signing page could not be opened. Please try again.");
+    } catch {
+      setError("No connection to the server. Please try again.");
+    }
+    setOpening(false);
+  };
+
+  // The browser's Back button can bring this page back as it was left.
+  useEffect(() => {
+    const back = (e: PageTransitionEvent) => { if (e.persisted) { setOpening(false); void load(); } };
+    window.addEventListener("pageshow", back);
+    return () => window.removeEventListener("pageshow", back);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionToken, agreementType]);
 
   const download = async () => {
     const sig = status?.current_signature;
@@ -206,7 +236,9 @@ function AgreementPage({ agreementType }: { agreementType: "nda" | "gvsa" }) {
   }
 
   const sig = status.current_signature;
-  const showSignForm = status.needs_signature && !justSigned;
+  const justSigned = signedHere || (params.get("signed") === "1" && !status.needs_signature && !!sig);
+  const showSign = status.needs_signature && !justSigned;
+  const showSignForm = showSign && formHere;
   const showSignedState = !status.needs_signature && sig;
 
   return (
@@ -262,8 +294,50 @@ function AgreementPage({ agreementType }: { agreementType: "nda" | "gvsa" }) {
         </div>
       )}
 
+      {showSign && !formHere && (
+        <div className="bg-white border-2 border-teal-500 rounded-lg p-6 space-y-4">
+          <div>
+            <h2 className="text-base font-semibold text-gray-900">{status.template.title}</h2>
+            <p className="text-sm text-gray-600 mt-1">
+              Open the document, check your details, and sign. We email the signed PDF to {vendor?.email ?? "you"}.
+            </p>
+          </div>
+          {error && <div role="alert" className="p-2.5 bg-red-50 border border-red-200 rounded text-sm text-red-800">{error}</div>}
+          <button
+            type="button"
+            onClick={openSigningPage}
+            disabled={opening}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded disabled:opacity-50"
+          >
+            {opening ? <Loader2 className="w-4 h-4 animate-spin" /> : <PenLine className="w-4 h-4" />}
+            Read and sign
+          </button>
+          <p className="text-xs text-gray-500">
+            If the signing page does not open,{" "}
+            <button type="button" onClick={() => { setError(""); setFormHere(true); }} className="underline hover:text-gray-700">sign on this page</button>.
+          </p>
+        </div>
+      )}
+
+      {justSigned && (
+        <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg text-sm text-green-900 space-y-3">
+          <div>
+            <strong>Signed.</strong> We email you the signed PDF in a few minutes. You can also download it here.
+          </div>
+          {otherPending && (
+            <Link
+              to={DOC_META[otherType].route}
+              className="inline-flex items-center gap-1 px-3 py-1.5 bg-teal-600 text-white rounded text-sm font-semibold hover:bg-teal-700"
+            >
+              Continue to the {DOC_META[otherType].h1}
+              <ChevronRight className="w-4 h-4" />
+            </Link>
+          )}
+        </div>
+      )}
+
       {/* The NDA body */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6 mb-6">
+      {(!showSign || formHere) && <div className="bg-white border border-gray-200 rounded-lg p-6 mb-6">
         <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-100">
           <div>
             <h2 className="text-base font-semibold text-gray-900">{status.template.title}</h2>
@@ -278,7 +352,7 @@ function AgreementPage({ agreementType }: { agreementType: "nda" | "gvsa" }) {
           className="nda-body text-gray-800"
           dangerouslySetInnerHTML={{ __html: status.template.body_html }}
         />
-      </div>
+      </div>}
 
       {showSignForm && (
         <AgreementSignForm
@@ -289,23 +363,6 @@ function AgreementPage({ agreementType }: { agreementType: "nda" | "gvsa" }) {
           consentText={status.consent_text}
           onSign={handleSign}
         />
-      )}
-
-      {justSigned && (
-        <div className="p-4 bg-green-50 border border-green-200 rounded-lg text-sm text-green-900 space-y-3">
-          <div>
-            <strong>Signed.</strong> We email you the signed PDF in a few minutes. You can also download it here.
-          </div>
-          {otherPending && (
-            <Link
-              to={DOC_META[otherType].route}
-              className="inline-flex items-center gap-1 px-3 py-1.5 bg-teal-600 text-white rounded text-sm font-semibold hover:bg-teal-700"
-            >
-              Continue to the {DOC_META[otherType].h1}
-              <ChevronRight className="w-4 h-4" />
-            </Link>
-          )}
-        </div>
       )}
     </div>
   );

@@ -17,7 +17,9 @@ interface Nda {
 /**
  * Public, login-less clinician NDA signing page. Reached via the emailed link
  * (/sign-nda/:token) that clinician-nda-send mails to off-portal clinicians.
- * Fetches + records the signature through clinician-nda-token.
+ * Sends the clinician to the signing page (portal.cethos.com/nda/…), where they sign
+ * on the PDF. When that page can't be opened, the form below signs here, through
+ * clinician-nda-token.
  */
 export function ClinicianNdaSign() {
   const { token } = useParams<{ token: string }>()
@@ -51,11 +53,17 @@ export function ClinicianNdaSign() {
   useEffect(() => {
     if (!token) { setLoadError('This signing link is invalid.'); setLoading(false); return }
     let cancelled = false
+    let leaving = false
     void (async () => {
       try {
         const data = await api({ token })
         if (cancelled) return
         if (data.success) {
+          if (!data.alreadySigned) {
+            const start = await api({ token, action: 'start' }).catch(() => null)
+            if (cancelled) return
+            if (start?.signUrl) { leaving = true; window.location.replace(start.signUrl); return }
+          }
           setNda(data.nda ?? null)
           setVendorName(data.vendorName ?? null)
           setAlreadySigned(!!data.alreadySigned)
@@ -68,7 +76,7 @@ export function ClinicianNdaSign() {
       } catch {
         if (!cancelled) setLoadError('Could not connect to the server. Please try again.')
       } finally {
-        if (!cancelled) setLoading(false)
+        if (!cancelled && !leaving) setLoading(false)
       }
     })()
     return () => { cancelled = true }

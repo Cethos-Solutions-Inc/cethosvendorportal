@@ -13,13 +13,16 @@
  *
  * Body: { session_token, agreement_type, template_id, action: "opened" }
  * Notes that the vendor opened the document. Returns: { success }
+ *
+ * Body: { session_token, agreement_type, action: "start" }
+ * Returns: { success, sign_url }: the signing page, where the vendor signs on the PDF.
  */
 
 import { query } from "./_lib/db.js";
 import { requireSession } from "./_lib/session.js";
 import { json, parseBody, err, type NetlifyResponse } from "./_lib/response.js";
 import {
-  cleanDetails, consentText, EARLIER_CONSENT, logDocumentOpened, portalIdentity, recordSignature,
+  cleanDetails, consentText, EARLIER_CONSENT, logDocumentOpened, openSigningPage, portalIdentity, recordSignature,
 } from "./_lib/agreement-signing.js";
 
 interface Template {
@@ -53,7 +56,7 @@ export const handler = async (event: {
       return err("agreement_type must be 'nda' or 'gvsa'", 400);
     }
 
-    const vendors = await query<{ email: string }>(`SELECT email FROM vendors WHERE id = $1 LIMIT 1`, [vendor_id]);
+    const vendors = await query<{ email: string; full_name: string | null }>(`SELECT email, full_name FROM vendors WHERE id = $1 LIMIT 1`, [vendor_id]);
     const vendor = vendors[0];
     if (!vendor) return err("Vendor not found", 404);
 
@@ -78,15 +81,16 @@ export const handler = async (event: {
 
     if (identity.impersonated) return err("You are viewing the portal as this vendor. Only the vendor can sign.", 403);
 
+    const starting = body.action === "start";
     const signedFullName = (body.signed_full_name ?? "").replace(/\s+/g, " ").trim().slice(0, 200);
-    if (signedFullName.length < 3) {
+    if (!starting && signedFullName.length < 3) {
       return err("Please type your full legal name (at least 3 characters)", 400);
     }
     // A page opened before January 2027 sends no template_id.
     if (body.template_id && body.template_id !== template.id) {
       return err("The agreement was updated. Please reload this page.", 409);
     }
-    if (body.template_id && body.agreed !== true) return err("Please tick the box to agree.", 400);
+    if (!starting && body.template_id && body.agreed !== true) return err("Please tick the box to agree.", 400);
 
     // GVSA cl. 5.1 incorporates the NDA by reference as already
     // accepted — enforce NDA-first ordering (a staff waiver counts).
@@ -102,6 +106,13 @@ export const handler = async (event: {
       if (!ndaOk[0]?.ok) {
         return err("Please sign the Confidentiality Agreement first — the Service Agreement incorporates it by reference.", 409);
       }
+    }
+
+    if (starting) {
+      const signUrl = await openSigningPage({
+        vendorId: vendor_id, name: vendor.full_name, email: vendor.email, agreementType, template, identity,
+      });
+      return json({ success: true, sign_url: signUrl });
     }
 
     const details = cleanDetails(body.details);
