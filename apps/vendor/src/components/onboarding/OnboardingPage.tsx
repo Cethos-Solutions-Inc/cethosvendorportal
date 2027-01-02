@@ -150,7 +150,7 @@ export function OnboardingPage() {
         <GateCard
           icon={ShieldCheck}
           title="Sign the Confidentiality Agreement (NDA)"
-          description="Cethos's confidentiality and non-solicitation agreement. Identity verification via email or phone OTP."
+          description="Cethos's confidentiality and non-solicitation agreement."
           done={hasNda}
           doneCopy={
             ndaSignedAt
@@ -170,7 +170,7 @@ export function OnboardingPage() {
           <GateCard
             icon={ShieldCheck}
             title="Sign the General Vendor Service Agreement"
-            description="The framework service agreement covering assignments, fees, and work product. Sign the NDA first — the same verification code covers both."
+            description="The framework service agreement covering assignments, fees, and work product. Sign the NDA first."
             done={hasGvsa}
             doneCopy={
               gvsaSignedAt

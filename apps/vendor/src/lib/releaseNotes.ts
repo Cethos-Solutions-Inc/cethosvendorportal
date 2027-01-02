@@ -23,6 +23,14 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "2027.1.2",
+    date: "2027-01-02",
+    summary: "Welcome page: no code is mentioned for agreements.",
+    changes: [
+      "The steps for the NDA and the service agreement no longer mention a verification code. None is needed.",
+    ],
+  },
+  {
     version: "2027.1.1",
     date: "2027-01-02",
     summary: "Agreements are signed on the document itself.",
