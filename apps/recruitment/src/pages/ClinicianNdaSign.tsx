@@ -34,6 +34,9 @@ export function ClinicianNdaSign() {
   const [signError, setSignError] = useState<string | null>(null)
   const [signed, setSigned] = useState(false)
 
+  // The confirmation is at the top; the sign button is at the bottom.
+  useEffect(() => { if (signed) window.scrollTo(0, 0) }, [signed])
+
   const api = (body: Record<string, unknown>) =>
     fetch(`${SUPABASE_URL}/functions/v1/clinician-nda-token`, {
       method: 'POST',

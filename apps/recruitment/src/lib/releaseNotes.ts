@@ -14,6 +14,14 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '2027.1.1',
+    date: '2027-01-01',
+    summary: 'The signing page shows the confirmation after signing.',
+    changes: [
+      'After signing the clinician agreement, the page moves up to the confirmation.',
+    ],
+  },
+  {
     version: '2027.1.0',
     date: '2027-01-01',
     summary: 'The confidentiality agreement shows your details, and the signed PDF is emailed to you.',
