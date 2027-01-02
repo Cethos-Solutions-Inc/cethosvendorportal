@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Layout } from './Layout'
 import { SignerDetailsFields, type SignerDetails } from './SignerDetailsFields'
-import { Loader2, ShieldCheck, AlertTriangle } from 'lucide-react'
+import { Loader2, ShieldCheck, AlertTriangle, PenLine } from 'lucide-react'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string
@@ -24,11 +24,11 @@ interface NdaGateProps {
 }
 
 /**
- * NDA-before-assessment clickwrap. Shown when cvp-get-quiz / cvp-get-test return
- * { nda_required: true }. The applicant reads the active confidentiality
- * agreement, types their full legal name, ticks agree, and continues — which
- * records an auditable e-signature (cvp-applicant-sign-nda) and re-loads the
- * assessment.
+ * NDA before the assessment. Shown when cvp-get-quiz / cvp-get-test return
+ * { nda_required: true }. The button opens the signing page (portal.cethos.com/nda/…),
+ * where the applicant signs on the PDF; that page leads back to this assessment.
+ * When it can't be opened, the applicant signs with the form here
+ * (cvp-applicant-sign-nda), which re-loads the assessment.
  */
 export function NdaGate({ token, kind, applicantName, applicantEmail, nda, onSigned }: NdaGateProps) {
   const [fullName, setFullName] = useState(applicantName ?? '')
@@ -39,6 +39,8 @@ export function NdaGate({ token, kind, applicantName, applicantEmail, nda, onSig
   const [templateId, setTemplateId] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // The form on this page, for when the signing page can't be opened.
+  const [formHere, setFormHere] = useState(false)
 
   const post = (body: Record<string, unknown>) =>
     fetch(`${SUPABASE_URL}/functions/v1/cvp-applicant-sign-nda`, {
@@ -51,7 +53,26 @@ export function NdaGate({ token, kind, applicantName, applicantEmail, nda, onSig
       body: JSON.stringify({ token, kind, ...body }),
     }).then((r) => r.json())
 
+  const openSigningPage = async () => {
+    setSubmitting(true)
+    setError(null)
+    try {
+      const result = await post({ action: 'start' })
+      if (result.success && result.data?.signUrl) { window.location.assign(result.data.signUrl); return }
+    } catch { /* the form below works without the signing page */ }
+    setSubmitting(false)
+    setFormHere(true)
+  }
+
+  // The browser's Back button can bring this page back as it was left.
   useEffect(() => {
+    const back = (e: PageTransitionEvent) => { if (e.persisted) window.location.reload() }
+    window.addEventListener('pageshow', back)
+    return () => window.removeEventListener('pageshow', back)
+  }, [])
+
+  useEffect(() => {
+    if (!formHere) return
     let cancelled = false
     post({ action: 'open' })
       .then((result) => {
@@ -64,7 +85,7 @@ export function NdaGate({ token, kind, applicantName, applicantEmail, nda, onSig
       .catch(() => { if (!cancelled) setError('Could not connect to the server. Please reload this page.') })
     return () => { cancelled = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, kind])
+  }, [token, kind, formHere])
 
   const canSign = agreed && !!consentText && fullName.trim().length >= 2 && !submitting
 
@@ -93,12 +114,33 @@ export function NdaGate({ token, kind, applicantName, applicantEmail, nda, onSig
           <h1 className="text-xl font-bold text-slate-900">Confidentiality Agreement</h1>
         </div>
         <p className="text-sm text-slate-600 mb-5">
-          Before your assessment opens, please read and accept this short confidentiality agreement (NDA).
-          It protects the test materials and any client content you may see. This takes under a minute, and
-          <span className="font-medium text-slate-700"> you only need to do this once</span> — it carries
-          through to your assessments and, if you join, your vendor account.
+          Please read and sign this confidentiality agreement (NDA) before your assessment opens.
+          You sign it once.
         </p>
 
+        {!formHere ? (
+          <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-4">
+            <div>
+              <p className="text-sm font-semibold text-slate-800">{nda?.title ?? 'Confidentiality and Non-Solicitation Agreement'}</p>
+              {applicantEmail && (
+                <p className="mt-1 text-sm text-slate-600">We email the signed PDF to {applicantEmail}.</p>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={openSigningPage}
+              disabled={submitting}
+              className="inline-flex items-center gap-2 rounded-md bg-cyan-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-cyan-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <PenLine className="w-4 h-4" />}
+              Read and sign
+            </button>
+            <p className="text-xs text-slate-500">
+              If the signing page does not open,{' '}
+              <button type="button" onClick={() => setFormHere(true)} className="underline hover:text-slate-700">sign on this page</button>.
+            </p>
+          </div>
+        ) : (<>
         <div className="rounded-lg border border-slate-200 bg-white">
           <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-100">
             <span className="text-sm font-semibold text-slate-800">{nda?.title ?? 'Confidentiality and Non-Solicitation Agreement'}</span>
@@ -161,6 +203,7 @@ export function NdaGate({ token, kind, applicantName, applicantEmail, nda, onSig
             Agree &amp; continue to assessment
           </button>
         </div>
+        </>)}
       </div>
     </Layout>
   )

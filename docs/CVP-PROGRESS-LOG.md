@@ -1718,3 +1718,8 @@ side (same session): `cvp-submit-application` validates + stores them in
 
 ### 2026-12-30 — Six African languages in the vendor profile lists (vendor v2026.12.17)
 - data/languages.ts: Twi, Ga, Nankam, Dholuo, Kasem, Farefare, with the codes of the `languages` table.
+
+### 2027-01-02 — Signing on the PDF (vendor v2027.1.1, recruitment v2027.1.2)
+- NDAPage (`/nda`, `/gvsa`): "Read and sign" calls sign-nda `action: "start"`, which adds a row to `nda_signing_links` (token hash only, 24 hours, `origin` = how the vendor signed in, where to go back) and opens portal.cethos.com/nda/…. That page saves the signature for this vendor and leads back with `?signed=1`.
+- NdaGate and ClinicianNdaSign: the same, through `cvp-applicant-sign-nda` and `clinician-nda-token` (`action: "start"`, admin repo).
+- The earlier form stays as the fallback on all three pages.

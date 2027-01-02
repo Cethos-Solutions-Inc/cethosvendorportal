@@ -10,6 +10,7 @@
  * supabase/functions/_shared/agreement-signing.ts in the admin repository.
  */
 
+import { createHash, randomBytes } from "node:crypto";
 import { query } from "./db.js";
 
 export function consentText(title: string, version: string | null): string {
@@ -113,6 +114,34 @@ export async function logDocumentOpened(e: {
      VALUES ('document_opened', $1, $2, $3, $4, $5, $6)`,
     [e.agreementType, e.templateId, e.vendorId, e.email, clientIp(e.headers), userAgent(e.headers)],
   );
+}
+
+/**
+ * Opens the document on the Cethos signing page (portal.cethos.com/nda/…), where the
+ * vendor signs on the PDF itself. The link works once, for 24 hours, and only its
+ * SHA-256 is kept. `origin` is read by nda-sign-otp-send in the admin repository
+ * (LinkOrigin in _shared/agreement-links.ts): it saves the signature for this vendor.
+ */
+export async function openSigningPage(p: {
+  vendorId: string; name: string | null; email: string; agreementType: "nda" | "gvsa";
+  template: { id: string; title: string; version_label: string }; identity: PortalIdentity;
+}): Promise<string> {
+  const token = randomBytes(32).toString("hex");
+  const name = p.name?.trim() || p.email;
+  await query(
+    `INSERT INTO nda_signing_links (kind, label, nda_template_id, token, token_hash, expires_at, recipient_name, recipient_email, origin)
+     VALUES ('directed', $1, $2, NULL, $3, now() + interval '24 hours', $4, $5, $6::jsonb)`,
+    [
+      `${p.template.title} → ${name}`.slice(0, 300), p.template.id, createHash("sha256").update(token).digest("hex"), name, p.email,
+      JSON.stringify({
+        verification_log: { ...p.identity.log, template_version: p.template.version_label },
+        agreement_type: p.agreementType,
+        vendor_id: p.vendorId,
+        return_url: `https://vendor.cethos.com/${p.agreementType}?signed=1`,
+      }),
+    ],
+  );
+  return `${process.env.ADMIN_PORTAL_URL || "https://portal.cethos.com"}/nda/${token}`;
 }
 
 export interface SignatureInput {

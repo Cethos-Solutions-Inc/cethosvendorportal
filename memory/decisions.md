@@ -6,6 +6,12 @@ Architectural, product, and business decisions made in this project — with rat
 Append new entries at the top (newest first). For each:
 
 ```
+### 2027-01-02 — Every agreement is signed on the PDF, on one page (vendor 2027.1.1, recruitment 2027.1.2)
+- **Decision (Raminder):** signing should work "like docusign". The portal, the NDA before an assessment and the clinician link open portal.cethos.com/nda/… instead of copying that page into this repo. It saves the signature and leads back.
+- **How:** `action: "start"` makes a one-person link (`nda_signing_links.origin`): token hash only, 24 hours, no email, no reminder. NDA before GVSA, and no signing in "View as vendor", are checked at start.
+- **The earlier form stays** on each page: the signing page needs supabase.co, which some countries block.
+- **Order:** the admin repo's migration `20270102180000` and its edge functions go live first.
+
 ### 2027-01-01 — Clinician signing page scrolls to the confirmation (recruitment 2027.1.1)
 - After signing, the page stayed at the bottom and the confirmation was out of view. The release 2027.1.0 is live since 2 Jan 2027 02:30 UTC.
 

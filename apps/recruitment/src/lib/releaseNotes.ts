@@ -14,6 +14,15 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '2027.1.2',
+    date: '2027-01-02',
+    summary: 'The NDA is signed on the document itself.',
+    changes: [
+      'The NDA before an assessment and the clinician link open the PDF. The person places a signature and initials. After the NDA, a button leads on to the assessment.',
+      'The form on the page stays available for when the signing page does not open.',
+    ],
+  },
+  {
     version: '2027.1.1',
     date: '2027-01-01',
     summary: 'The signing page shows the confirmation after signing.',
